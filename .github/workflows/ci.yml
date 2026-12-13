@@ -7,7 +7,7 @@ on:
 
 jobs:
   check:
-    name: Flutter ${{ matrix.flutter }}
+    name: Flutter ${{ matrix.flutter == 'any' && 'stable' || matrix.flutter }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -15,14 +15,14 @@ jobs:
         include:
           - flutter: 3.47.9
             analyze: flutter analyze
-          - flutter: stable
+          - flutter: any
             analyze: flutter analyze --no-fatal-infos
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: ${{ matrix.flutter == 'stable' && '' || matrix.flutter }}
+          flutter-version: ${{ matrix.flutter }}
           cache: true
       - run: flutter --version
       - run: flutter pub get

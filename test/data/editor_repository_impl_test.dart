@@ -331,7 +331,7 @@ void main() {
 
     await subscription.cancel();
     await videos.finish();
-    await pumpEventQueue();
+    await untilDeleted(output);
 
     expect(output.existsSync(), isFalse);
     expect(results.map(dataOf), everyElement(isA<MediaExportProgress>()));
@@ -350,7 +350,7 @@ void main() {
 
     await subscription.cancel();
     gate.complete();
-    await pumpEventQueue();
+    await untilDeleted(output);
 
     expect(output.existsSync(), isFalse);
   });
@@ -372,4 +372,11 @@ void main() {
       isA<DataSuccess<void>>(),
     );
   });
+}
+
+Future<void> untilDeleted(File file) async {
+  final DateTime deadline = DateTime.now().add(const Duration(seconds: 5));
+  while (file.existsSync() && DateTime.now().isBefore(deadline)) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
 }

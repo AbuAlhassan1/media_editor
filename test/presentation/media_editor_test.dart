@@ -10,6 +10,7 @@ import 'package:media_editor/src/domain/entities/media_editor_input.dart';
 import 'package:media_editor/src/domain/entities/sticker_shape.dart';
 import 'package:media_editor/src/presentation/bloc/media_editor/media_editor_bloc.dart';
 import 'package:media_editor/src/presentation/widgets/decorate/decorate_view.dart';
+import 'package:media_editor/src/presentation/widgets/decorate/editor_tool.dart';
 import 'package:media_editor/src/presentation/widgets/decorate/editor_tools.dart';
 import 'package:media_editor/src/presentation/widgets/decorate/layer_canvas.dart';
 import 'package:media_editor/src/presentation/widgets/decorate/sticker_layer_view.dart';
@@ -584,6 +585,307 @@ void main() {
       offsetMoreOrLessEquals(Offset(target.dx, canvas.bottom)),
     );
     expect(onlyLayer(tester).centerY, 1);
+  });
+
+  List<Object?> recordHaptics(WidgetTester tester) {
+    final List<Object?> haptics = [];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'HapticFeedback.vibrate') {
+          haptics.add(call.arguments);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    return haptics;
+  }
+
+  Color? trashFill(WidgetTester tester) {
+    final DecoratedBox fill = tester.widget<DecoratedBox>(
+      find
+          .descendant(
+            of: find.byType(TrashTarget),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    return (fill.decoration as ShapeDecoration).color;
+  }
+
+  final Color danger = testTheme().danger;
+  final Color trashShade = testTheme().shade.withValues(
+    alpha: EditorTool.fillOpacity,
+  );
+  const String mediumImpact = 'HapticFeedbackType.mediumImpact';
+
+  Future<TestGesture> liftLayer(WidgetTester tester, Finder layer) async {
+    final TestGesture gesture = await tester.startGesture(
+      tester.getCenter(layer),
+    );
+    await gesture.moveBy(const Offset(0, 30));
+    await tester.pumpAndSettle();
+    return gesture;
+  }
+
+  Offset trashCenter(WidgetTester tester) =>
+      tester.getCenter(find.byType(TrashTarget));
+
+  Offset besideTrash(WidgetTester tester) => Offset(24, trashCenter(tester).dy);
+
+  testWidgets('a layer held over the trash turns it red with one haptic', (
+    tester,
+  ) async {
+    await open(tester);
+    await goToDecorate(tester);
+    await addSticker(tester);
+    final List<Object?> haptics = recordHaptics(tester);
+
+    final TestGesture gesture = await liftLayer(
+      tester,
+      find.byType(StickerLayerView),
+    );
+
+    expect(trashFill(tester), trashShade);
+    expect(haptics, isEmpty);
+
+    await gesture.moveTo(trashCenter(tester));
+    await tester.pumpAndSettle();
+
+    expect(editorOf(tester).state.isOverTrash, isTrue);
+    expect(trashFill(tester), danger);
+    expect(haptics, [mediumImpact]);
+
+    await gesture.moveBy(const Offset(4, 0));
+    await tester.pumpAndSettle();
+
+    expect(trashFill(tester), danger);
+    expect(haptics, [mediumImpact]);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('moving off the trash brings back its fill without a haptic, '
+      'and moving back on gives a second haptic', (tester) async {
+    await open(tester);
+    await goToDecorate(tester);
+    await addText(tester, 'Hello');
+    final List<Object?> haptics = recordHaptics(tester);
+    final TestGesture gesture = await liftLayer(
+      tester,
+      find.byType(TextLayerView),
+    );
+    await gesture.moveTo(trashCenter(tester));
+    await tester.pumpAndSettle();
+
+    await gesture.moveTo(besideTrash(tester));
+    await tester.pumpAndSettle();
+
+    expect(editorOf(tester).state.isOverTrash, isFalse);
+    expect(trashFill(tester), trashShade);
+    expect(haptics, [mediumImpact]);
+
+    await gesture.moveTo(trashCenter(tester));
+    await tester.pumpAndSettle();
+
+    expect(trashFill(tester), danger);
+    expect(haptics, [mediumImpact, mediumImpact]);
+
+    await gesture.moveTo(besideTrash(tester));
+    await tester.pumpAndSettle();
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextLayerView), findsOneWidget);
+    expect(editorOf(tester).state.isOverTrash, isFalse);
+  });
+
+  testWidgets('a layer let go over the red trash is deleted', (tester) async {
+    await open(tester);
+    await goToDecorate(tester);
+    await addSticker(tester);
+    final List<Object?> haptics = recordHaptics(tester);
+    final TestGesture gesture = await liftLayer(
+      tester,
+      find.byType(StickerLayerView),
+    );
+    await gesture.moveTo(trashCenter(tester));
+    await tester.pumpAndSettle();
+
+    expect(trashFill(tester), danger);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(StickerLayerView), findsNothing);
+    expect(find.byType(TrashTarget), findsNothing);
+    expect(editorOf(tester).state.edit.layers, isEmpty);
+    expect(editorOf(tester).state.isOverTrash, isFalse);
+    expect(haptics, [mediumImpact]);
+  });
+
+  testWidgets('in Arabic the trash also turns red with one haptic', (
+    tester,
+  ) async {
+    await open(tester);
+    await goToDecorate(tester);
+    await addSticker(tester);
+    await useArabic(tester);
+    final List<Object?> haptics = recordHaptics(tester);
+    final TestGesture gesture = await liftLayer(
+      tester,
+      find.byType(StickerLayerView),
+    );
+
+    await gesture.moveTo(trashCenter(tester));
+    await tester.pumpAndSettle();
+
+    expect(trashFill(tester), danger);
+    expect(haptics, [mediumImpact]);
+
+    await gesture.moveTo(besideTrash(tester));
+    await tester.pumpAndSettle();
+
+    expect(trashFill(tester), trashShade);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(StickerLayerView), findsOneWidget);
+  });
+
+  testWidgets('a second finger moving away does not make the red trash '
+      'flicker or tap again', (tester) async {
+    await open(tester);
+    await goToDecorate(tester);
+    await addSticker(tester);
+    final List<Object?> haptics = recordHaptics(tester);
+    final TestGesture anchor = await liftLayer(
+      tester,
+      find.byType(StickerLayerView),
+    );
+    final Offset away = tester.getCenter(find.byType(LayerCanvas));
+    final TestGesture second = await tester.createGesture(pointer: 2);
+    await second.down(away);
+    await tester.pump();
+
+    await anchor.moveTo(trashCenter(tester));
+    await tester.pumpAndSettle();
+
+    expect(trashFill(tester), danger);
+
+    for (int step = 1; step <= 6; step++) {
+      await second.moveTo(away + Offset(step * 4, 0));
+      await tester.pump();
+      expect(editorOf(tester).state.isOverTrash, isTrue);
+    }
+    await tester.pumpAndSettle();
+
+    expect(trashFill(tester), danger);
+    expect(haptics, [mediumImpact]);
+
+    await second.up();
+    await anchor.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('lifting the finger that holds the layer over the trash turns '
+      'the red off, and the other finger lets go of the layer', (tester) async {
+    await open(tester);
+    await goToDecorate(tester);
+    await addSticker(tester);
+    final List<Object?> haptics = recordHaptics(tester);
+    final TestGesture anchor = await liftLayer(
+      tester,
+      find.byType(StickerLayerView),
+    );
+    final Offset away = tester.getCenter(find.byType(LayerCanvas));
+    final TestGesture second = await tester.createGesture(pointer: 2);
+    await second.down(away);
+    await tester.pump();
+    await anchor.moveTo(trashCenter(tester));
+    await tester.pumpAndSettle();
+
+    expect(trashFill(tester), danger);
+
+    await anchor.up();
+    await tester.pumpAndSettle();
+
+    expect(editorOf(tester).state.isDragging, isTrue);
+    expect(editorOf(tester).state.isOverTrash, isFalse);
+    expect(trashFill(tester), trashShade);
+
+    await second.up();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(StickerLayerView), findsOneWidget);
+    expect(editorOf(tester).state.isDragging, isFalse);
+    expect(haptics, [mediumImpact]);
+  });
+
+  testWidgets('a cancelled drag over the trash turns the red off and keeps '
+      'the layer', (tester) async {
+    await open(tester);
+    await goToDecorate(tester);
+    await addSticker(tester);
+    final List<Object?> haptics = recordHaptics(tester);
+    final TestGesture gesture = await liftLayer(
+      tester,
+      find.byType(StickerLayerView),
+    );
+    await gesture.moveTo(trashCenter(tester));
+    await tester.pumpAndSettle();
+
+    expect(trashFill(tester), danger);
+
+    await gesture.cancel();
+    await tester.pumpAndSettle();
+
+    expect(editorOf(tester).state.isDragging, isFalse);
+    expect(editorOf(tester).state.isOverTrash, isFalse);
+    expect(find.byType(TrashTarget), findsNothing);
+    expect(find.byType(StickerLayerView), findsOneWidget);
+    expect(haptics, [mediumImpact]);
+  });
+
+  testWidgets('a drag whose first move lands on the trash turns it red with '
+      'one haptic', (tester) async {
+    await open(tester);
+    await goToDecorate(tester);
+    await addSticker(tester);
+    final List<Object?> haptics = recordHaptics(tester);
+    final TestGesture first = await liftLayer(
+      tester,
+      find.byType(StickerLayerView),
+    );
+    final Offset trash = trashCenter(tester);
+    await first.up();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TrashTarget), findsNothing);
+
+    final TestGesture gesture = await tester.startGesture(
+      tester.getCenter(find.byType(StickerLayerView)),
+    );
+    await gesture.moveTo(trash);
+    await tester.pumpAndSettle();
+
+    expect(trashCenter(tester), trash);
+    expect(editorOf(tester).state.isOverTrash, isTrue);
+    expect(trashFill(tester), danger);
+    expect(haptics, [mediumImpact]);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(StickerLayerView), findsNothing);
   });
 
   testWidgets('back from decorate returns to trim and crop', (tester) async {

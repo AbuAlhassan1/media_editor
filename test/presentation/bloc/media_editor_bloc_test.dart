@@ -496,6 +496,67 @@ void main() {
       expect(bloc.state.isDragging, isFalse);
       expect(bloc.state.edit.layers, hasLength(1));
     });
+
+    test('a dragged layer over the trash sets the flag and leaving clears '
+        'it', () async {
+      await open();
+      await send(const MediaEditorStickerPicked(stickerItem));
+      final int sticker = bloc.state.edit.layers.single.id;
+      await send(MediaEditorLayerDragStarted(sticker));
+      expect(bloc.state.isOverTrash, isFalse);
+
+      await send(const MediaEditorLayerOverTrashChanged(true));
+      expect(bloc.state.isOverTrash, isTrue);
+
+      await send(const MediaEditorLayerOverTrashChanged(false));
+      expect(bloc.state.isOverTrash, isFalse);
+    });
+
+    test('over the trash is ignored while no layer is dragged', () async {
+      await open();
+      await send(const MediaEditorStickerPicked(stickerItem));
+      final MediaEditorState before = bloc.state;
+
+      await send(const MediaEditorLayerOverTrashChanged(true));
+
+      expect(bloc.state, before);
+      expect(bloc.state.isOverTrash, isFalse);
+    });
+
+    test('ending a drag clears over the trash, kept or removed', () async {
+      await open();
+      await send(const MediaEditorStickerPicked(stickerItem));
+      await send(const MediaEditorStickerPicked(stickerItem));
+      final int first = bloc.state.edit.layers.first.id;
+      final int second = bloc.state.edit.layers.last.id;
+
+      await send(MediaEditorLayerDragStarted(first));
+      await send(const MediaEditorLayerOverTrashChanged(true));
+      await send(const MediaEditorLayerDragEnded(remove: false));
+
+      expect(bloc.state.isOverTrash, isFalse);
+      expect(bloc.state.edit.layers, hasLength(2));
+
+      await send(MediaEditorLayerDragStarted(second));
+      await send(const MediaEditorLayerOverTrashChanged(true));
+      await send(const MediaEditorLayerDragEnded(remove: true));
+
+      expect(bloc.state.isOverTrash, isFalse);
+      expect(bloc.state.edit.layers.single.id, first);
+    });
+
+    test('starting a drag clears over the trash', () async {
+      await open();
+      await send(const MediaEditorStickerPicked(stickerItem));
+      final int sticker = bloc.state.edit.layers.single.id;
+      await send(MediaEditorLayerDragStarted(sticker));
+      await send(const MediaEditorLayerOverTrashChanged(true));
+
+      await send(MediaEditorLayerDragStarted(sticker));
+
+      expect(bloc.state.isDragging, isTrue);
+      expect(bloc.state.isOverTrash, isFalse);
+    });
   });
 
   group('text', () {

@@ -98,8 +98,13 @@ class MediaEditorBloc extends Bloc<MediaEditorEvent, MediaEditorState> {
         state.copyWith(
           selectedLayer: event.layerId,
           draggingLayer: event.layerId,
+          isOverTrash: false,
         ),
       );
+    });
+    on<MediaEditorLayerOverTrashChanged>((event, emit) {
+      if (!state.isDragging) return;
+      emit(state.copyWith(isOverTrash: event.isOverTrash));
     });
     on<MediaEditorStickerShapeChanged>(_onStickerShapeChanged);
     on<MediaEditorLayerMoved>(_onLayerMoved);

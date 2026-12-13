@@ -17,6 +17,7 @@ class MediaEditorTheme {
     required this.caret,
     required this.sheetLoader,
     required this.onLightFill,
+    this.danger = defaultDanger,
     required this.textColor,
     required this.title,
     required this.toolLabel,
@@ -46,6 +47,7 @@ class MediaEditorTheme {
         caret: DarkMediaEditorPalette.blue,
         sheetLoader: DarkMediaEditorPalette.blue,
         onLightFill: DarkMediaEditorPalette.ink,
+        danger: defaultDanger,
         textColor: DarkMediaEditorPalette.textColor,
         title: DarkMediaEditorPalette.title,
         toolLabel: DarkMediaEditorPalette.toolLabel,
@@ -64,6 +66,10 @@ class MediaEditorTheme {
         hintOpacity: DarkMediaEditorPalette.hintOpacity,
         resize: DarkMediaEditorPalette.resize,
       );
+
+  /// The red [danger] takes when a theme doesn't set it, also used by
+  /// [MediaEditorTheme.dark].
+  static const Color defaultDanger = Color(0xFFE5484D);
 
   /// The background behind the media, and the base of every dim layer.
   final Color shade;
@@ -85,6 +91,10 @@ class MediaEditorTheme {
 
   /// Text on a light filled text background.
   final Color onLightFill;
+
+  /// The trash fill while a layer is held over it. Defaults to
+  /// [defaultDanger].
+  final Color danger;
 
   /// The color of each text color a user can pick.
   final Color Function(EditorTextColor color) textColor;
@@ -136,6 +146,7 @@ class MediaEditorTheme {
   /// The opacity of the hint in an empty text field.
   final double hintOpacity;
 
-  /// How long a sticker takes to animate to its new shape.
+  /// How long a sticker takes to animate to its new shape, and the trash to
+  /// change its fill.
   final Duration resize;
 }

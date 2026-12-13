@@ -189,6 +189,16 @@ final class MediaEditorLayerMoved extends MediaEditorEvent {
 }
 
 @internal
+final class MediaEditorLayerOverTrashChanged extends MediaEditorEvent {
+  const MediaEditorLayerOverTrashChanged(this.isOverTrash);
+
+  final bool isOverTrash;
+
+  @override
+  List<Object?> get props => [isOverTrash];
+}
+
+@internal
 final class MediaEditorLayerDragEnded extends MediaEditorEvent {
   const MediaEditorLayerDragEnded({required this.remove});
 

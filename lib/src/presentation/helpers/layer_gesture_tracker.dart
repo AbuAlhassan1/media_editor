@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
 
@@ -20,9 +21,11 @@ class LayerGestureTracker {
   final GlobalKey _canvasKey;
   final GlobalKey _trashKey;
   final Map<int, Offset> _taps = <int, Offset>{};
+  final Map<int, Offset> _positions = <int, Offset>{};
   LayerGesture? _gesture;
   (int, int)? _grab;
   bool _dragging = false;
+  bool _overTrash = false;
 
   void grab(int layerId, int pointer) => _grab = (pointer, layerId);
 
@@ -34,6 +37,9 @@ class LayerGestureTracker {
     if (gesture != null) {
       if (canvas != null) {
         gesture.add(event.pointer, canvas.globalToLocal(event.position));
+        if (gesture.tracks(event.pointer)) {
+          _positions[event.pointer] = event.position;
+        }
       }
       return;
     }
@@ -42,6 +48,9 @@ class LayerGestureTracker {
       if (started != null) {
         _gesture = started;
         _dragging = false;
+        _positions
+          ..clear()
+          ..[event.pointer] = event.position;
         return;
       }
     }
@@ -54,6 +63,9 @@ class LayerGestureTracker {
       _taps.remove(event.pointer);
     }
     final LayerGesture? gesture = _gesture;
+    if (gesture != null && gesture.tracks(event.pointer)) {
+      _positions[event.pointer] = event.position;
+    }
     final RenderBox? canvas = _canvas();
     if (gesture == null || canvas == null) return;
     final LayerPose? pose = gesture.move(
@@ -63,7 +75,11 @@ class LayerGestureTracker {
     if (pose == null) return;
     if (!_dragging) {
       _dragging = true;
+      _overTrash = false;
       _bloc.add(MediaEditorLayerDragStarted(gesture.layerId));
+      SchedulerBinding.instance.addPostFrameCallback(
+        (_) => _checkTrashAfterStart(gesture),
+      );
     }
     _bloc.add(
       MediaEditorLayerMoved(
@@ -74,6 +90,7 @@ class LayerGestureTracker {
         rotation: pose.rotation,
       ),
     );
+    if (event.pointer == gesture.anchor) _trackTrash(event.position);
   }
 
   void up(PointerEvent event) {
@@ -86,13 +103,19 @@ class LayerGestureTracker {
     }
     if (gesture == null || !gesture.tracks(event.pointer)) return;
     gesture.remove(event.pointer);
-    if (!gesture.isDone) return;
+    _positions.remove(event.pointer);
+    if (!gesture.isDone) {
+      if (_dragging) _trackAnchor(gesture);
+      return;
+    }
     _gesture = null;
+    _positions.clear();
     if (gesture.isTap) {
       if (event is PointerUpEvent) _tapped(gesture.layerId);
       return;
     }
     _dragging = false;
+    _overTrash = false;
     _bloc.add(
       MediaEditorLayerDragEnded(
         remove:
@@ -100,6 +123,30 @@ class LayerGestureTracker {
             LayerDrop.isOver(_trashKey, event.position),
       ),
     );
+  }
+
+  void dispose() {
+    _gesture = null;
+    _dragging = false;
+    _positions.clear();
+    _taps.clear();
+  }
+
+  void _checkTrashAfterStart(LayerGesture gesture) {
+    if (!identical(_gesture, gesture) || !_dragging) return;
+    _trackAnchor(gesture);
+  }
+
+  void _trackAnchor(LayerGesture gesture) {
+    final Offset? position = _positions[gesture.anchor];
+    if (position != null) _trackTrash(position);
+  }
+
+  void _trackTrash(Offset position) {
+    final bool over = LayerDrop.isOver(_trashKey, position);
+    if (over == _overTrash) return;
+    _overTrash = over;
+    _bloc.add(MediaEditorLayerOverTrashChanged(over));
   }
 
   LayerGesture? _start(int layerId, PointerDownEvent event, RenderBox canvas) {

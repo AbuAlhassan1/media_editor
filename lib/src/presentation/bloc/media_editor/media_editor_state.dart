@@ -18,6 +18,7 @@ class MediaEditorState extends Equatable {
     this.edit = const MediaEdit(),
     this.selectedLayer,
     this.draggingLayer,
+    this.isOverTrash = false,
     this.textDraft,
     this.progress = 0,
     this.failure,
@@ -32,6 +33,7 @@ class MediaEditorState extends Equatable {
   final MediaEdit edit;
   final int? selectedLayer;
   final int? draggingLayer;
+  final bool isOverTrash;
   final TextLayer? textDraft;
   final double progress;
   final MediaEditorFailure? failure;
@@ -66,6 +68,7 @@ class MediaEditorState extends Equatable {
     bool clearSelected = false,
     int? draggingLayer,
     bool clearDragging = false,
+    bool? isOverTrash,
     TextLayer? textDraft,
     bool clearTextDraft = false,
     double? progress,
@@ -81,6 +84,7 @@ class MediaEditorState extends Equatable {
       edit: edit ?? this.edit,
       selectedLayer: clearSelected ? null : selectedLayer ?? this.selectedLayer,
       draggingLayer: clearDragging ? null : draggingLayer ?? this.draggingLayer,
+      isOverTrash: !clearDragging && (isOverTrash ?? this.isOverTrash),
       textDraft: clearTextDraft ? null : textDraft ?? this.textDraft,
       progress: progress ?? this.progress,
       failure: failure,
@@ -98,6 +102,7 @@ class MediaEditorState extends Equatable {
     edit,
     selectedLayer,
     draggingLayer,
+    isOverTrash,
     textDraft,
     progress,
     failure,

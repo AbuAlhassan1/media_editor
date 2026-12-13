@@ -1,3 +1,9 @@
+## 0.1.1
+
+- The trash turns red and gives haptic feedback when a dragged layer is over it. Leaving the trash brings back its fill, and each new entry taps again.
+- New `MediaEditorTheme.danger` color: the trash fill while a layer is held over it. It is optional and defaults to `MediaEditorTheme.defaultDanger`, the red `MediaEditorTheme.dark()` uses, so existing themes keep compiling.
+- With two fingers on a layer, only the finger that holds it decides whether it is over the trash, as when it is dropped.
+
 ## 0.1.0
 
 Initial release.

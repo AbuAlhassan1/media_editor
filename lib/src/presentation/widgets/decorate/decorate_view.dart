@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:meta/meta.dart';
 
@@ -45,6 +46,12 @@ class _DecorateViewState extends State<DecorateView> {
   }
 
   @override
+  void dispose() {
+    _tracker.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final MediaEditorState state = context.watch<MediaEditorBloc>().state;
     final MediaEditorConfig config = MediaEditorScope.of(context).config;
@@ -54,66 +61,76 @@ class _DecorateViewState extends State<DecorateView> {
     );
     final double closeSlop = EditorCloseButton.slopOf(config.components);
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Listener(
-          behavior: HitTestBehavior.translucent,
-          onPointerDown: _tracker.down,
-          onPointerMove: _tracker.move,
-          onPointerUp: _tracker.up,
-          onPointerCancel: _tracker.up,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              DecorateCanvas(canvasKey: _canvas, onGrab: _tracker.grab),
-              const EditorMediaShade(),
-              SafeArea(
-                child: Stack(
-                  children: [
-                    PositionedDirectional(
-                      top: DecorateView.closeTop * scale - closeSlop,
-                      start: EditorGap.trim(
-                        EditorSpacing.s16 * scale,
-                        closeSlop,
-                      ),
-                      child: const EditorCloseButton(),
-                    ),
-                    PositionedDirectional(
-                      top:
-                          DecorateView.toolsTop * scale -
-                          EditorTool.slopOf(config),
-                      end: EditorSpacing.s16 * scale,
-                      child: const EditorTools(),
-                    ),
-                    if (state.isDragging)
+    return BlocListener<MediaEditorBloc, MediaEditorState>(
+      listenWhen: (previous, current) =>
+          !previous.isOverTrash && current.isOverTrash,
+      listener: (_, _) => HapticFeedback.mediumImpact(),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: _tracker.down,
+            onPointerMove: _tracker.move,
+            onPointerUp: _tracker.up,
+            onPointerCancel: _tracker.up,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                DecorateCanvas(canvasKey: _canvas, onGrab: _tracker.grab),
+                const EditorMediaShade(),
+                SafeArea(
+                  child: Stack(
+                    children: [
                       PositionedDirectional(
-                        start: 0,
-                        end: 0,
-                        bottom: EditorSpacing.s16 * scale,
-                        child: Center(child: TrashTarget(key: _trash)),
-                      )
-                    else
-                      PositionedDirectional(
-                        end: EditorSpacing.s16 * scale,
-                        bottom: EditorGap.trim(
+                        top: DecorateView.closeTop * scale - closeSlop,
+                        start: EditorGap.trim(
                           EditorSpacing.s16 * scale,
-                          shareSlop,
+                          closeSlop,
                         ),
-                        child: config.components.actionButton(
-                          style: MediaEditorButton.onDarkPill,
-                          label: config.strings.share,
-                          onPressed: () => shareEdit(context, _canvas),
-                        ),
+                        child: const EditorCloseButton(),
                       ),
-                  ],
+                      PositionedDirectional(
+                        top:
+                            DecorateView.toolsTop * scale -
+                            EditorTool.slopOf(config),
+                        end: EditorSpacing.s16 * scale,
+                        child: const EditorTools(),
+                      ),
+                      if (state.isDragging)
+                        PositionedDirectional(
+                          start: 0,
+                          end: 0,
+                          bottom: EditorSpacing.s16 * scale,
+                          child: Center(
+                            child: TrashTarget(
+                              key: _trash,
+                              isOver: state.isOverTrash,
+                            ),
+                          ),
+                        )
+                      else
+                        PositionedDirectional(
+                          end: EditorSpacing.s16 * scale,
+                          bottom: EditorGap.trim(
+                            EditorSpacing.s16 * scale,
+                            shareSlop,
+                          ),
+                          child: config.components.actionButton(
+                            style: MediaEditorButton.onDarkPill,
+                            label: config.strings.share,
+                            onPressed: () => shareEdit(context, _canvas),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        if (state.isEditingText) const TextEditorOverlay(),
-      ],
+          if (state.isEditingText) const TextEditorOverlay(),
+        ],
+      ),
     );
   }
 }

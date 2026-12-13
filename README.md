@@ -10,7 +10,7 @@ A full-screen photo and video editor for Flutter. Trim, crop and rotate, add tex
 - **Decorate**
   - Text layers with seven colors, a plain or filled background and an adjustable size.
   - Stickers from the photo library, in five shapes: square, rounded square, original, rounded original and circle.
-  - Move, pinch and rotate any layer, and drag it to the trash to delete it.
+  - Move, pinch and rotate any layer, and drag it to the trash to delete it. The trash turns red, with a haptic tap, while a layer is over it.
 - **Export**
   - An MP4 for a video or a JPEG for a photo, on a 9:16 canvas of at most 1080×1920, with progress and cancel.
 - **Yours to style**
@@ -118,7 +118,7 @@ final MediaEditorConfig config = MediaEditorConfig(
 );
 ```
 
-- **`MediaEditorTheme`**: colors, text styles, corner radii, line widths, opacities and the sticker animation. Start from `MediaEditorTheme.dark()` or pass every value.
+- **`MediaEditorTheme`**: colors, text styles, corner radii, line widths, opacities and the sticker animation. Start from `MediaEditorTheme.dark()` or pass every value. `danger`, the trash fill while a layer is held over it, is optional and defaults to `MediaEditorTheme.defaultDanger`.
 - **`MediaEditorStrings`**: every visible and spoken text. `MediaEditorStrings.english()` is ready-made; build one per locale from your own translations for other languages. Formatting callbacks such as `duration` and `percent` let you use local digits.
 - **`MediaEditorComponents`**: the buttons, icons, chips, loaders, sheets and messages. Extend it to use your design system's widgets, or use `MaterialMediaEditorComponents`. Its methods document which sizes are design units and which are logical pixels, and which widgets must include their extra touch area.
 - **`scale`**: every fixed size of the editor, including the sizes in the theme, is multiplied by it. Leave it at 1 for logical pixels. If your app sizes its UI by a design factor, pass that factor, for example `scale: 1.r` with flutter_screenutil.

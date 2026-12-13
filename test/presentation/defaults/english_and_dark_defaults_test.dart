@@ -1,5 +1,8 @@
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:media_editor/media_editor.dart';
+
+import '../../helpers/editor_harness.dart';
 
 void main() {
   const MediaEditorStrings strings = MediaEditorStrings.english();
@@ -32,6 +35,13 @@ void main() {
       EditorTextColor.values.map(theme.textColor).toSet(),
       hasLength(EditorTextColor.values.length),
     );
+  });
+
+  test('the dark theme and a theme built without danger share one red', () {
+    const MediaEditorTheme dark = MediaEditorTheme.dark();
+
+    expect(dark.danger, const Color(0xFFE5484D));
+    expect(testTheme().danger, dark.danger);
   });
 
   test('the Material config shares one scale with its components', () {

@@ -46,6 +46,8 @@ class LayerGesture {
 
   bool get isDone => _pointers.isEmpty;
 
+  int? get anchor => _order.firstOrNull;
+
   bool tracks(int pointer) => _pointers.containsKey(pointer);
 
   void add(int pointer, Offset position) {

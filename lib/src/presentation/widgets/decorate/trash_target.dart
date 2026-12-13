@@ -9,9 +9,11 @@ import 'editor_tool.dart';
 
 @internal
 class TrashTarget extends StatelessWidget {
-  const TrashTarget({super.key});
+  const TrashTarget({super.key, this.isOver = false});
 
   static const double iconSize = 24;
+
+  final bool isOver;
 
   @override
   Widget build(BuildContext context) {
@@ -22,21 +24,23 @@ class TrashTarget extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: EditorSpacing.s8 * scale,
         children: [
-          SizedBox.square(
-            dimension: config.theme.tapTarget * scale,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                shape: const CircleBorder(),
-                color: config.theme.shade.withValues(
-                  alpha: EditorTool.fillOpacity,
-                ),
-              ),
-              child: Center(
-                child: config.components.icon(
-                  MediaEditorIcon.trash,
-                  size: iconSize,
-                  color: config.theme.onMediaIcon,
-                ),
+          AnimatedContainer(
+            duration: config.theme.resize,
+            width: config.theme.tapTarget * scale,
+            height: config.theme.tapTarget * scale,
+            decoration: ShapeDecoration(
+              shape: const CircleBorder(),
+              color: isOver
+                  ? config.theme.danger
+                  : config.theme.shade.withValues(
+                      alpha: EditorTool.fillOpacity,
+                    ),
+            ),
+            child: Center(
+              child: config.components.icon(
+                MediaEditorIcon.trash,
+                size: iconSize,
+                color: config.theme.onMediaIcon,
               ),
             ),
           ),

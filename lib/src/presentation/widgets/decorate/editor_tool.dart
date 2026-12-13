@@ -1,0 +1,80 @@
+import 'package:flutter/material.dart';
+import 'package:meta/meta.dart';
+
+import '../../config/media_editor_config.dart';
+import '../../config/media_editor_icon.dart';
+import '../../config/media_editor_scope.dart';
+import '../../helpers/editor_spacing.dart';
+
+@internal
+class EditorTool extends StatelessWidget {
+  const EditorTool({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.text,
+    super.key,
+  });
+
+  static const double circleSize = 40;
+  static const double iconSize = 20;
+  static const double fillOpacity = 0.35;
+
+  static double slopOf(MediaEditorConfig config) =>
+      config.components.slopFor(circleSize * config.scale);
+
+  final String label;
+  final VoidCallback? onPressed;
+  final MediaEditorIcon? icon;
+  final String? text;
+
+  @override
+  Widget build(BuildContext context) {
+    final MediaEditorIcon? glyph = icon;
+    final MediaEditorConfig config = MediaEditorScope.of(context).config;
+    final double scale = config.scale;
+
+    return config.components.pressable(
+      label: label,
+      enabled: onPressed != null,
+      onPressed: onPressed,
+      shape: const StadiumBorder(),
+      slop: EdgeInsets.symmetric(vertical: slopOf(config)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: EditorSpacing.s8 * scale,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            style: config.theme.toolLabel.copyWith(color: config.theme.onMedia),
+          ),
+          SizedBox.square(
+            dimension: circleSize * scale,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                shape: const CircleBorder(),
+                color: config.theme.shade.withValues(alpha: fillOpacity),
+              ),
+              child: Center(
+                child: glyph != null
+                    ? config.components.icon(
+                        glyph,
+                        size: iconSize,
+                        color: config.theme.onMediaIcon,
+                      )
+                    : Text(
+                        text ?? '',
+                        maxLines: 1,
+                        style: config.theme.toolGlyph.copyWith(
+                          color: config.theme.onMedia,
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

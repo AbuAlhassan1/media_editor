@@ -1,0 +1,38 @@
+name: media_editor
+description: Trim, crop and rotate photos and videos, add stickers and text, and export a 9:16 story-style file. Fully themeable, RTL-ready.
+version: 0.1.0
+repository: https://github.com/AbuAlhassan1/media_editor
+issue_tracker: https://github.com/AbuAlhassan1/media_editor/issues
+topics:
+  - video-editor
+  - image-editor
+  - stickers
+  - video-trimmer
+  - crop
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+platforms:
+  android:
+  ios:
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  equatable: ^3.0.0
+  pro_video_editor: ^2.61.0
+  video_player: ^2.14.1
+  photo_manager: ^3.12.0
+  photo_manager_image_provider: ^2.2.0
+  image: ^4.12.0
+  meta: ^1.16.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_lints: ^6.0.0

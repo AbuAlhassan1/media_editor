@@ -1,0 +1,52 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:meta/meta.dart';
+
+import '../../../domain/entities/editor_step.dart';
+import '../../bloc/media_editor/media_editor_bloc.dart';
+import '../../config/media_editor_config.dart';
+import '../../config/media_editor_icon.dart';
+import '../../config/media_editor_scope.dart';
+import '../../helpers/editor_gap.dart';
+import '../../helpers/editor_spacing.dart';
+import '../../helpers/media_editor_handlers.dart';
+import 'editor_tool.dart';
+
+@internal
+class EditorTools extends StatelessWidget {
+  const EditorTools({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final MediaEditorBloc bloc = context.read<MediaEditorBloc>();
+    final MediaEditorConfig config = MediaEditorScope.of(context).config;
+    final double scale = config.scale;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      spacing: EditorGap.trim(
+        EditorSpacing.s14 * scale,
+        EditorTool.slopOf(config) * 2,
+      ),
+      children: [
+        EditorTool(
+          text: config.strings.textGlyph,
+          label: config.strings.text,
+          onPressed: () => bloc.add(const MediaEditorTextStarted()),
+        ),
+        EditorTool(
+          icon: MediaEditorIcon.sticker,
+          label: config.strings.stickers,
+          onPressed: () => openStickerSheet(context),
+        ),
+        EditorTool(
+          icon: MediaEditorIcon.crop,
+          label: config.strings.trimTitle,
+          onPressed: () =>
+              bloc.add(const MediaEditorStepSelected(EditorStep.trimCrop)),
+        ),
+      ],
+    );
+  }
+}

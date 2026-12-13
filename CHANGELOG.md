@@ -1,0 +1,12 @@
+## 0.1.0
+
+Initial release.
+
+- `MediaEditor`: a full-screen editor for one photo or video, in two steps.
+  - Trim and crop: trim a video to 1–60 seconds on a frame strip, crop freely or to 9:16, 1:1 or 4:5, and rotate in quarter turns.
+  - Decorate: add text layers (seven colors, plain or filled background, adjustable size) and stickers from the photo library (five shapes), then move, pinch, rotate or drag them to the trash.
+- Exports an MP4 or a JPEG on a 9:16 canvas of at most 1080×1920, with progress and cancel, and hands it to `onExported`.
+- Fully themeable through `MediaEditorConfig`: `MediaEditorTheme`, `MediaEditorStrings` and `MediaEditorComponents`, with `scale` for apps that size their UI by a design factor.
+- Ready-made defaults: `MediaEditorConfig.material()`, `MediaEditorTheme.dark()`, `MediaEditorStrings.english()` and `MaterialMediaEditorComponents`.
+- Right-to-left layouts: the controls mirror, while the media, crop and trim timeline keep their physical direction.
+- Replaceable services through `MediaEditorServices`: `MediaLibrary` (`photo_manager`), `VideoRenderer` (`pro_video_editor`), `PhotoRenderer` and `VideoPlayback` (`video_player`).

@@ -1,0 +1,119 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:meta/meta.dart';
+
+import '../../bloc/media_editor/media_editor_bloc.dart';
+import '../../config/media_editor_button.dart';
+import '../../config/media_editor_config.dart';
+import '../../config/media_editor_scope.dart';
+import '../../helpers/editor_gap.dart';
+import '../../helpers/editor_spacing.dart';
+import '../../helpers/layer_gesture_tracker.dart';
+import '../../helpers/media_editor_handlers.dart';
+import '../editor_close_button.dart';
+import '../editor_media_shade.dart';
+import 'decorate_canvas.dart';
+import 'editor_tool.dart';
+import 'editor_tools.dart';
+import 'text_editor_overlay.dart';
+import 'trash_target.dart';
+
+@internal
+class DecorateView extends StatefulWidget {
+  const DecorateView({super.key});
+
+  static const double closeTop = 14;
+  static const double toolsTop = 64;
+
+  @override
+  State<DecorateView> createState() => _DecorateViewState();
+}
+
+class _DecorateViewState extends State<DecorateView> {
+  final GlobalKey _canvas = GlobalKey();
+  final GlobalKey _trash = GlobalKey();
+  late final LayerGestureTracker _tracker;
+
+  @override
+  void initState() {
+    super.initState();
+    _tracker = LayerGestureTracker(
+      bloc: context.read<MediaEditorBloc>(),
+      canvasKey: _canvas,
+      trashKey: _trash,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final MediaEditorState state = context.watch<MediaEditorBloc>().state;
+    final MediaEditorConfig config = MediaEditorScope.of(context).config;
+    final double scale = config.scale;
+    final double shareSlop = config.components.buttonSlop(
+      MediaEditorButton.onDarkPill,
+    );
+    final double closeSlop = EditorCloseButton.slopOf(config.components);
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: _tracker.down,
+          onPointerMove: _tracker.move,
+          onPointerUp: _tracker.up,
+          onPointerCancel: _tracker.up,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              DecorateCanvas(canvasKey: _canvas, onGrab: _tracker.grab),
+              const EditorMediaShade(),
+              SafeArea(
+                child: Stack(
+                  children: [
+                    PositionedDirectional(
+                      top: DecorateView.closeTop * scale - closeSlop,
+                      start: EditorGap.trim(
+                        EditorSpacing.s16 * scale,
+                        closeSlop,
+                      ),
+                      child: const EditorCloseButton(),
+                    ),
+                    PositionedDirectional(
+                      top:
+                          DecorateView.toolsTop * scale -
+                          EditorTool.slopOf(config),
+                      end: EditorSpacing.s16 * scale,
+                      child: const EditorTools(),
+                    ),
+                    if (state.isDragging)
+                      PositionedDirectional(
+                        start: 0,
+                        end: 0,
+                        bottom: EditorSpacing.s16 * scale,
+                        child: Center(child: TrashTarget(key: _trash)),
+                      )
+                    else
+                      PositionedDirectional(
+                        end: EditorSpacing.s16 * scale,
+                        bottom: EditorGap.trim(
+                          EditorSpacing.s16 * scale,
+                          shareSlop,
+                        ),
+                        child: config.components.actionButton(
+                          style: MediaEditorButton.onDarkPill,
+                          label: config.strings.share,
+                          onPressed: () => shareEdit(context, _canvas),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (state.isEditingText) const TextEditorOverlay(),
+      ],
+    );
+  }
+}

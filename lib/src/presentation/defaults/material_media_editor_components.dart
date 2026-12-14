@@ -1,5 +1,9 @@
 import 'dart:math' as math;
 
+// The SDK's Material rather than material_ui: these widgets look up the
+// Theme, MaterialLocalizations and ScaffoldMessenger of the host app's
+// MaterialApp, and most apps still build it from flutter/material.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../config/media_editor_button.dart';

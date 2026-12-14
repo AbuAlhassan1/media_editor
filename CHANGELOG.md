@@ -1,3 +1,7 @@
+## 0.1.2
+
+- No analyzer infos on Flutter 3.50, where `package:flutter/material.dart` is deprecated. Files that only need widgets import `package:flutter/widgets.dart`. The editor and its Material defaults still use the SDK's Material, so they keep finding the theme, localizations and `ScaffoldMessenger` of a `MaterialApp` built from `flutter/material`.
+
 ## 0.1.1
 
 - The trash turns red and gives haptic feedback when a dragged layer is over it. Leaving the trash brings back its fill, and each new entry taps again.

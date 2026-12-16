@@ -50,7 +50,10 @@ void main() {
       expect(find.byType(TrimCropView), findsOneWidget);
       expect(find.text('Trim and crop'), findsOneWidget);
       expect(find.byType(TrimBar), findsOneWidget);
-      expect(find.byType(ChoiceChip), findsNWidgets(MediaAspect.values.length));
+      expect(
+        find.byType(ChoiceChip),
+        findsNWidgets(MediaAspect.values.length + MediaFilter.values.length),
+      );
       expect(find.widgetWithText(OutlinedButton, 'Rotate'), findsOneWidget);
       expect(find.byIcon(Icons.close), findsOneWidget);
       final double closeX = tester.getCenter(find.byType(EditorCloseButton)).dx;

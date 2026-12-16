@@ -1,6 +1,7 @@
 import '../../domain/entities/editor_text_color.dart';
 import '../../domain/entities/media_aspect.dart';
 import '../../domain/entities/media_editor_failure_kind.dart';
+import '../../domain/entities/media_filter.dart';
 import '../defaults/english_media_editor_texts.dart';
 
 /// Every text a `MediaEditor` shows or reads out to screen readers.
@@ -15,6 +16,7 @@ class MediaEditorStrings {
     required this.share,
     required this.rotate,
     required this.aspect,
+    required this.filter,
     required this.length,
     required this.trimStart,
     required this.trimEnd,
@@ -56,6 +58,7 @@ class MediaEditorStrings {
         share: 'Share',
         rotate: 'Rotate',
         aspect: EnglishMediaEditorTexts.aspect,
+        filter: EnglishMediaEditorTexts.filter,
         length: EnglishMediaEditorTexts.length,
         trimStart: 'Start of the clip',
         trimEnd: 'End of the clip',
@@ -105,6 +108,9 @@ class MediaEditorStrings {
 
   /// The label of each crop aspect.
   final String Function(MediaAspect aspect) aspect;
+
+  /// The label of each color filter.
+  final String Function(MediaFilter filter) filter;
 
   /// The spoken trim length, given the formatted [duration].
   final String Function(String duration) length;

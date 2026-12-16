@@ -5,14 +5,16 @@ A full-screen photo and video editor for Flutter. Trim, crop and rotate, add tex
 ## Features
 
 - **Trim and crop**
-  - Trim a video to 1–60 seconds on a strip of its frames, with a looping preview.
+  - Trim a video to 1–60 seconds, or to your own limit, on a strip of its frames, with a looping preview.
   - Crop freely or to 9:16, 1:1 or 4:5, and rotate in quarter turns.
+  - Color filters: B&W, Warm, Cool and Vivid, on photos and videos.
 - **Decorate**
   - Text layers with seven colors, a plain or filled background and an adjustable size.
   - Stickers from the photo library, in five shapes: square, rounded square, original, rounded original and circle.
   - Move, pinch and rotate any layer, and drag it to the trash to delete it. The trash turns red, with a haptic tap, while a layer is over it.
 - **Export**
   - An MP4 for a video or a JPEG for a photo, on a 9:16 canvas of at most 1080×1920, with progress and cancel.
+  - Optional limits on the video's length and on the size of the exported files.
 - **Yours to style**
   - `MediaEditorTheme`, `MediaEditorStrings` and `MediaEditorComponents`, or the ready-made `MediaEditorConfig.material()`.
 - **Right to left**
@@ -105,7 +107,7 @@ The exported file is written to the system temp folder (or `MediaEditorServices.
 
 ## Your own theme, strings and components
 
-`MediaEditorConfig` takes three parts and a scale:
+`MediaEditorConfig` takes three parts, a scale and optional limits:
 
 ```dart
 const double scale = 1;
@@ -124,6 +126,24 @@ final MediaEditorConfig config = MediaEditorConfig(
 - **`scale`**: every fixed size of the editor, including the sizes in the theme, is multiplied by it. Leave it at 1 for logical pixels. If your app sizes its UI by a design factor, pass that factor, for example `scale: 1.r` with flutter_screenutil.
   - `MaterialMediaEditorComponents` sizes its own widgets with its own `scale`, which must be the same value as `MediaEditorConfig.scale`. `MediaEditorConfig.material(scale: ...)` sets both for you.
 
+## Limits
+
+By default a video can be trimmed to at most 60 seconds and the exported files have no size limit. Pass `limits` to change that, for example for a service that takes videos of at most 20 seconds and 15 MB, and photos of at most 5 MB:
+
+```dart
+final MediaEditorConfig config = MediaEditorConfig.material(
+  limits: const MediaEditorLimits(
+    maxVideoLength: Duration(seconds: 20),
+    maxVideoBytes: 15 * 1000 * 1000,
+    maxPhotoBytes: 5 * 1000 * 1000,
+  ),
+);
+```
+
+- **`maxVideoLength`**: a longer video opens with its first `maxVideoLength` selected, and the trim handles cannot select more.
+- **`maxVideoBytes`**: the video is encoded at a bitrate that keeps the MP4 below this size. Encoders do not hit a bitrate exactly, so an export that still ends up larger fails with `MediaEditorFailureKind.export`.
+- **`maxPhotoBytes`**: the JPEG quality is lowered from 90 until the photo fits. An export that cannot fit fails the same way.
+
 To replace the platform services, for example with fakes in tests, pass `services: MediaEditorServices(library: ..., videos: ..., photos: ..., playback: ...)`.
 
 ## Right to left
@@ -133,14 +153,13 @@ The editor follows the ambient `Directionality`. In Arabic, Hebrew, Persian or K
 ## Export output
 
 - **Canvas**: always 9:16, sized to the cropped media's resolution (rounded down to a multiple of 18 pixels wide) and at most 1080×1920. The cropped media is fitted inside and centered on black.
-- **Video**: an MP4 of the trimmed part, with the text and stickers burned in. `MediaEditorResult.duration` is its length and `cover` a preview image of its first frame (or the input's `cover` if none could be made).
-- **Photo**: a JPEG at quality 90, with the text and stickers drawn on. `cover` holds the same bytes.
+- **Video**: an MP4 of the trimmed part, with its index at the start (fast start), the filter applied and the text and stickers burned in. `MediaEditorResult.duration` is its length and `cover` a preview image of its first frame (or the input's `cover` if none could be made).
+- **Photo**: a JPEG at quality 90 (lower when `maxPhotoBytes` needs it), with the filter applied and the text and stickers drawn on. `cover` holds the same bytes.
 
 ## Limits
 
-These are fixed in 0.1.0:
-
-- A trimmed video is 1 to 60 seconds long. A longer video opens with its first 60 seconds selected.
+- A trimmed video is at least 1 second long, and at most 60 seconds unless `MediaEditorLimits.maxVideoLength` says otherwise.
+- The filters are a fixed set.
 - The output is always 9:16, at most 1080×1920.
 - Stickers come from the device's photo library, read at most 720 pixels on their longer side.
 - Android and iOS only.

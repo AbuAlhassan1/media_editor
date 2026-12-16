@@ -142,6 +142,7 @@ class EditorRepositoryImpl implements EditorRepository {
         outputHeight: outputHeight,
         overlayPng: overlay,
         maxBytes: limits.maxVideoBytes,
+        colorMatrix: edit.filter.matrix,
       ),
     );
     run.results.add(const DataSuccess(MediaExportProgress(0)));
@@ -208,6 +209,7 @@ class EditorRepositoryImpl implements EditorRepository {
           ),
           overlayPng: overlay,
           maxBytes: limits.maxPhotoBytes,
+          colorMatrix: edit.filter.matrix,
         ),
       );
     } on Object {

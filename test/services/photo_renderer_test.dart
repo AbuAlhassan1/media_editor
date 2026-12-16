@@ -37,6 +37,7 @@ void main() {
     ui.Rect? placement,
     Uint8List? overlayPng,
     int? maxBytes,
+    List<double>? colorMatrix,
   }) => PhotoRenderJob(
     source: source,
     output: '${folder.path}/out.jpg',
@@ -49,6 +50,7 @@ void main() {
         ui.Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
     overlayPng: overlayPng,
     maxBytes: maxBytes,
+    colorMatrix: colorMatrix,
   );
 
   Future<img.Image> render(WidgetTester tester, PhotoRenderJob job) async {
@@ -111,6 +113,23 @@ void main() {
 
     expect(error, isA<StateError>());
     expect(File('${folder.path}/out.jpg').existsSync(), isFalse);
+  });
+
+  testWidgets('a color matrix recolors the photo', (tester) async {
+    final img.Image result = await render(
+      tester,
+      job(
+        colorMatrix: const <double>[
+          0, 0, 1, 0, 0, //
+          0, 1, 0, 0, 0, //
+          1, 0, 0, 0, 0, //
+          0, 0, 0, 1, 0, //
+        ],
+      ),
+    );
+
+    expect(isBlue(result.getPixel(10, 10)), isTrue);
+    expect(isRed(result.getPixel(30, 10)), isTrue);
   });
 
   testWidgets('a crop keeps only the chosen part', (tester) async {

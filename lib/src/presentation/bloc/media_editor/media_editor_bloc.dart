@@ -18,6 +18,7 @@ import '../../../domain/entities/media_editor_input.dart';
 import '../../../domain/entities/media_editor_limits.dart';
 import '../../../domain/entities/media_editor_result.dart';
 import '../../../domain/entities/media_export.dart';
+import '../../../domain/entities/media_filter.dart';
 import '../../../domain/entities/media_info.dart';
 import '../../../domain/resources/data_state.dart';
 import '../../../domain/usecase/usecase.dart';
@@ -71,6 +72,10 @@ class MediaEditorBloc extends Bloc<MediaEditorEvent, MediaEditorState> {
       (event, emit) => _edit(emit, (edit, media) {
         return edit.withAspect(event.aspect, media);
       }),
+    );
+    on<MediaEditorFilterSelected>(
+      (event, emit) =>
+          _edit(emit, (edit, _) => edit.copyWith(filter: event.filter)),
     );
     on<MediaEditorRotatePressed>(
       (event, emit) => _edit(emit, (edit, media) => edit.rotated(media)),

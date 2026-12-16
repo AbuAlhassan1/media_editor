@@ -7,6 +7,7 @@ import 'media_aspect.dart';
 import 'media_canvas.dart';
 import 'media_crop.dart';
 import 'media_editor_limits.dart';
+import 'media_filter.dart';
 import 'editor_layer.dart';
 import 'media_info.dart';
 
@@ -18,6 +19,7 @@ class MediaEdit extends Equatable {
     this.crop = MediaCrop.full,
     this.rotateTurns = 0,
     this.aspect = MediaAspect.free,
+    this.filter = MediaFilter.none,
     this.layers = const [],
   });
 
@@ -37,6 +39,7 @@ class MediaEdit extends Equatable {
   final MediaCrop crop;
   final int rotateTurns;
   final MediaAspect aspect;
+  final MediaFilter filter;
   final List<EditorLayer> layers;
 
   Duration get length => trimEnd - trimStart;
@@ -130,6 +133,7 @@ class MediaEdit extends Equatable {
     MediaCrop? crop,
     int? rotateTurns,
     MediaAspect? aspect,
+    MediaFilter? filter,
     List<EditorLayer>? layers,
   }) {
     return MediaEdit(
@@ -138,6 +142,7 @@ class MediaEdit extends Equatable {
       crop: crop ?? this.crop,
       rotateTurns: rotateTurns ?? this.rotateTurns,
       aspect: aspect ?? this.aspect,
+      filter: filter ?? this.filter,
       layers: layers ?? this.layers,
     );
   }
@@ -179,6 +184,7 @@ class MediaEdit extends Equatable {
     crop,
     rotateTurns,
     aspect,
+    filter,
     layers,
   ];
 }

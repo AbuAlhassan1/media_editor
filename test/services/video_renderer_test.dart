@@ -73,24 +73,29 @@ void main() {
 
   tearDown(() => folder.deleteSync(recursive: true));
 
-  VideoRenderJob job({bool crops = true, Uint8List? overlay, int? maxBytes}) =>
-      VideoRenderJob(
-        source: '/media/clip.mp4',
-        output: '${folder.path}/edited.mp4',
-        start: const Duration(seconds: 1),
-        end: const Duration(seconds: 4),
-        sourceWidth: 1080,
-        sourceHeight: 1920,
-        cropX: crops ? 100 : 0,
-        cropY: crops ? 200 : 0,
-        cropWidth: crops ? 800 : 1080,
-        cropHeight: crops ? 800 : 1920,
-        rotateTurns: 1,
-        outputWidth: 1080,
-        outputHeight: 1920,
-        overlayPng: overlay,
-        maxBytes: maxBytes,
-      );
+  VideoRenderJob job({
+    bool crops = true,
+    Uint8List? overlay,
+    int? maxBytes,
+    List<double>? colorMatrix,
+  }) => VideoRenderJob(
+    source: '/media/clip.mp4',
+    output: '${folder.path}/edited.mp4',
+    start: const Duration(seconds: 1),
+    end: const Duration(seconds: 4),
+    sourceWidth: 1080,
+    sourceHeight: 1920,
+    cropX: crops ? 100 : 0,
+    cropY: crops ? 200 : 0,
+    cropWidth: crops ? 800 : 1080,
+    cropHeight: crops ? 800 : 1920,
+    rotateTurns: 1,
+    outputWidth: 1080,
+    outputHeight: 1920,
+    overlayPng: overlay,
+    maxBytes: maxBytes,
+    colorMatrix: colorMatrix,
+  );
 
   test('the info carries the display size, length and file rotation', () async {
     editor.rotation = 90;
@@ -196,6 +201,23 @@ void main() {
       editor.renders.single.$2.qualityConfig!.bitrate,
       VideoQualityPreset.custom.bitrate,
     );
+  });
+
+  test('a color matrix filters the video in the first pass only, so the '
+      'overlay keeps its colors', () async {
+    const List<double> matrix = <double>[
+      1, 0, 0, 0, 0, //
+      0, 1, 0, 0, 0, //
+      0, 0, 1, 0, 0, //
+      0, 0, 0, 1, 0, //
+    ];
+
+    await proVideoEditorRendererOver(editor)
+        .render(job(overlay: Uint8List.fromList([1]), colorMatrix: matrix))
+        .toList();
+
+    expect(editor.renders.first.$2.colorFilters.single.matrix, matrix);
+    expect(editor.renders.last.$2.colorFilters, isEmpty);
   });
 
   test('a cancelled render ends with VideoRenderCancelled', () async {

@@ -19,6 +19,7 @@ class PhotoRenderJob {
     required this.placement,
     this.overlayPng,
     this.maxBytes,
+    this.colorMatrix,
   });
 
   /// The path of the photo to read.
@@ -49,6 +50,11 @@ class PhotoRenderJob {
   /// The largest JPEG to write, in bytes: the photo is encoded at a lower
   /// quality until it fits. Null sets no limit.
   final int? maxBytes;
+
+  /// A 4x5 color matrix applied to the photo, in row-major order with
+  /// offsets from 0 to 255. The text and stickers keep their colors. Null
+  /// keeps the photo's own colors.
+  final List<double>? colorMatrix;
 }
 
 /// Reads and exports photos.
@@ -102,6 +108,10 @@ class JpegPhotoRenderer implements PhotoRenderer {
       width.toDouble(),
       height.toDouble(),
     );
+    final List<double>? matrix = job.colorMatrix;
+    final ui.Paint photoPaint = ui.Paint()
+      ..filterQuality = ui.FilterQuality.high;
+    if (matrix != null) photoPaint.colorFilter = ui.ColorFilter.matrix(matrix);
     final ui.PictureRecorder recorder = ui.PictureRecorder();
     final ui.Canvas canvas = ui.Canvas(recorder)
       ..drawRect(frame, ui.Paint()..color = _background)
@@ -116,7 +126,7 @@ class JpegPhotoRenderer implements PhotoRenderer {
           width: uprightWidth,
           height: uprightHeight,
         ),
-        ui.Paint()..filterQuality = ui.FilterQuality.high,
+        photoPaint,
       )
       ..restore();
     image.dispose();

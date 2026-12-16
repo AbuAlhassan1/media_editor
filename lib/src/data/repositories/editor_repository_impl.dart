@@ -12,6 +12,7 @@ import '../../domain/entities/media_edit.dart';
 import '../../domain/entities/media_editor_failure.dart';
 import '../../domain/entities/media_editor_failure_kind.dart';
 import '../../domain/entities/media_editor_input.dart';
+import '../../domain/entities/media_editor_limits.dart';
 import '../../domain/entities/media_editor_result.dart';
 import '../../domain/entities/media_export.dart';
 import '../../domain/entities/media_info.dart';
@@ -87,14 +88,15 @@ class EditorRepositoryImpl implements EditorRepository {
     required MediaEdit edit,
     required MediaInfo media,
     Uint8List? overlay,
+    MediaEditorLimits limits = const MediaEditorLimits(),
   }) {
     late final _ExportRun run;
     run = _ExportRun(
       StreamController<DataState<MediaExport>>(
         onListen: () => unawaited(
           input.isVideo
-              ? _exportVideo(run, input, edit, media, overlay)
-              : _exportPhoto(run, input, edit, media, overlay),
+              ? _exportVideo(run, input, edit, media, overlay, limits)
+              : _exportPhoto(run, input, edit, media, overlay, limits),
         ),
         onCancel: () => run.cancelled = true,
       ),
@@ -116,6 +118,7 @@ class EditorRepositoryImpl implements EditorRepository {
     MediaEdit edit,
     MediaInfo media,
     Uint8List? overlay,
+    MediaEditorLimits limits,
   ) async {
     final String output = _output(videoExtension);
     final (int x, int y, int width, int height) = edit.cropPixels(media);
@@ -138,6 +141,7 @@ class EditorRepositoryImpl implements EditorRepository {
         outputWidth: outputWidth,
         outputHeight: outputHeight,
         overlayPng: overlay,
+        maxBytes: limits.maxVideoBytes,
       ),
     );
     run.results.add(const DataSuccess(MediaExportProgress(0)));
@@ -153,6 +157,10 @@ class EditorRepositoryImpl implements EditorRepository {
       );
       return;
     } on Object {
+      await _fail(run, output, const MediaEditorFailure(exportKind));
+      return;
+    }
+    if (!run.cancelled && await _exceeds(output, limits.maxVideoBytes)) {
       await _fail(run, output, const MediaEditorFailure(exportKind));
       return;
     }
@@ -176,6 +184,7 @@ class EditorRepositoryImpl implements EditorRepository {
     MediaEdit edit,
     MediaInfo media,
     Uint8List? overlay,
+    MediaEditorLimits limits,
   ) async {
     run.results.add(const DataSuccess(MediaExportProgress(0)));
     final String output = _output(photoExtension);
@@ -198,6 +207,7 @@ class EditorRepositoryImpl implements EditorRepository {
             canvas.mediaHeight,
           ),
           overlayPng: overlay,
+          maxBytes: limits.maxPhotoBytes,
         ),
       );
     } on Object {
@@ -254,6 +264,12 @@ class EditorRepositoryImpl implements EditorRepository {
 
   String _output(String extension) {
     return '${_folder.path}/$outputPrefix${_clock().microsecondsSinceEpoch}.$extension';
+  }
+
+  Future<bool> _exceeds(String path, int? maxBytes) async {
+    if (maxBytes == null) return false;
+    final File file = File(path);
+    return await file.exists() && await file.length() > maxBytes;
   }
 
   Future<void> _delete(String path) async {

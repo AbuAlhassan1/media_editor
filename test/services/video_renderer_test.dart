@@ -73,22 +73,24 @@ void main() {
 
   tearDown(() => folder.deleteSync(recursive: true));
 
-  VideoRenderJob job({bool crops = true, Uint8List? overlay}) => VideoRenderJob(
-    source: '/media/clip.mp4',
-    output: '${folder.path}/edited.mp4',
-    start: const Duration(seconds: 1),
-    end: const Duration(seconds: 4),
-    sourceWidth: 1080,
-    sourceHeight: 1920,
-    cropX: crops ? 100 : 0,
-    cropY: crops ? 200 : 0,
-    cropWidth: crops ? 800 : 1080,
-    cropHeight: crops ? 800 : 1920,
-    rotateTurns: 1,
-    outputWidth: 1080,
-    outputHeight: 1920,
-    overlayPng: overlay,
-  );
+  VideoRenderJob job({bool crops = true, Uint8List? overlay, int? maxBytes}) =>
+      VideoRenderJob(
+        source: '/media/clip.mp4',
+        output: '${folder.path}/edited.mp4',
+        start: const Duration(seconds: 1),
+        end: const Duration(seconds: 4),
+        sourceWidth: 1080,
+        sourceHeight: 1920,
+        cropX: crops ? 100 : 0,
+        cropY: crops ? 200 : 0,
+        cropWidth: crops ? 800 : 1080,
+        cropHeight: crops ? 800 : 1920,
+        rotateTurns: 1,
+        outputWidth: 1080,
+        outputHeight: 1920,
+        overlayPng: overlay,
+        maxBytes: maxBytes,
+      );
 
   test('the info carries the display size, length and file rotation', () async {
     editor.rotation = 90;
@@ -159,6 +161,41 @@ void main() {
     expect(progress, [0.25, 0.5, 0.75, 1]);
     expect(File(basePath).existsSync(), isFalse);
     expect(File(outputPath).existsSync(), isTrue);
+  });
+
+  test('the finished file has its index at the start, the first of two passes '
+      'does not need it', () async {
+    await proVideoEditorRendererOver(editor).render(job()).toList();
+    await proVideoEditorRendererOver(editor)
+        .render(job(overlay: Uint8List.fromList([1])))
+        .toList();
+
+    final List<bool> fastStarts = [
+      for (final (String _, VideoRenderData data) in editor.renders)
+        data.shouldOptimizeForNetworkUse,
+    ];
+    expect(fastStarts, [true, false, true]);
+  });
+
+  test('a size limit lowers the bitrate of both passes', () async {
+    await proVideoEditorRendererOver(editor)
+        .render(job(overlay: Uint8List.fromList([1]), maxBytes: 1000 * 1000))
+        .toList();
+
+    final List<int> bitrates = [
+      for (final (String _, VideoRenderData data) in editor.renders)
+        data.qualityConfig!.bitrate,
+    ];
+    expect(bitrates, [2144000, 2144000]);
+  });
+
+  test('without a size limit the bitrate is the default', () async {
+    await proVideoEditorRendererOver(editor).render(job()).toList();
+
+    expect(
+      editor.renders.single.$2.qualityConfig!.bitrate,
+      VideoQualityPreset.custom.bitrate,
+    );
   });
 
   test('a cancelled render ends with VideoRenderCancelled', () async {

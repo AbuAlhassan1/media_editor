@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:meta/meta.dart';
 
 import 'video_renderer.dart';
@@ -7,6 +9,10 @@ class VideoRenderPlan {
   const VideoRenderPlan(this.job);
 
   static const String _baseSuffix = '_base.mp4';
+  static const int audioBitrate = 256000;
+  static const int minBitrate = 500000;
+  static const double sizeShare = 0.9;
+  static const int _bitsPerByte = 8;
 
   final VideoRenderJob job;
 
@@ -19,6 +25,16 @@ class VideoRenderPlan {
   bool get crops => cropsFrame(job);
 
   bool get twoPasses => job.overlayPng != null;
+
+  int bitrate(int preferred) {
+    final int? maxBytes = job.maxBytes;
+    final int micros = (job.end - job.start).inMicroseconds;
+    if (maxBytes == null || micros <= 0) return preferred;
+    final double seconds = micros / Duration.microsecondsPerSecond;
+    final int fitting =
+        (maxBytes * _bitsPerByte * sizeShare / seconds).floor() - audioBitrate;
+    return math.min(preferred, math.max(minBitrate, fitting));
+  }
 
   String get basePath {
     final String output = job.output;

@@ -18,6 +18,7 @@ class PhotoRenderJob {
     required this.height,
     required this.placement,
     this.overlayPng,
+    this.maxBytes,
   });
 
   /// The path of the photo to read.
@@ -44,6 +45,10 @@ class PhotoRenderJob {
   /// A transparent PNG with the text and stickers, drawn over the whole
   /// output.
   final Uint8List? overlayPng;
+
+  /// The largest JPEG to write, in bytes: the photo is encoded at a lower
+  /// quality until it fits. Null sets no limit.
+  final int? maxBytes;
 }
 
 /// Reads and exports photos.
@@ -52,12 +57,15 @@ abstract interface class PhotoRenderer {
   Future<ui.Size> size(String path);
 
   /// Renders [job], writes the JPEG to its output and returns its bytes.
+  /// Throws when the JPEG cannot be made to fit [PhotoRenderJob.maxBytes].
   Future<Uint8List> render(PhotoRenderJob job);
 }
 
 /// The [PhotoRenderer] that draws with `dart:ui` and encodes a JPEG.
 class JpegPhotoRenderer implements PhotoRenderer {
   static const int _turns = 4;
+  static const int _minQuality = 30;
+  static const int _qualityStep = 15;
   static const ui.Color _background = ui.Color(0xFF000000);
 
   @override
@@ -133,12 +141,27 @@ class JpegPhotoRenderer implements PhotoRenderer {
     picture.dispose();
     final Uint8List jpeg;
     try {
-      jpeg = await JpegImageCodec.encode(rendered);
+      jpeg = await _encoded(rendered, job.maxBytes);
     } finally {
       rendered.dispose();
     }
     await File(job.output).writeAsBytes(jpeg, flush: true);
     return jpeg;
+  }
+
+  static Future<Uint8List> _encoded(ui.Image image, int? maxBytes) async {
+    for (
+      int quality = JpegImageCodec.quality;
+      quality >= _minQuality;
+      quality -= _qualityStep
+    ) {
+      final Uint8List jpeg = await JpegImageCodec.encode(
+        image,
+        quality: quality,
+      );
+      if (maxBytes == null || jpeg.length <= maxBytes) return jpeg;
+    }
+    throw StateError('The photo does not fit $maxBytes bytes');
   }
 
   static ui.TargetImageSize _decodeSize(

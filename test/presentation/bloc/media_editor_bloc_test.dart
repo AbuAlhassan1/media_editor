@@ -11,6 +11,7 @@ import 'package:media_editor/src/domain/entities/library_photo.dart';
 import 'package:media_editor/src/domain/entities/media_aspect.dart';
 import 'package:media_editor/src/domain/entities/media_crop.dart';
 import 'package:media_editor/src/domain/entities/media_editor_input.dart';
+import 'package:media_editor/src/domain/entities/media_editor_limits.dart';
 import 'package:media_editor/src/domain/entities/editor_layer.dart';
 import 'package:media_editor/src/domain/entities/sticker_shape.dart';
 import 'package:media_editor/src/domain/entities/media_info.dart';
@@ -115,6 +116,43 @@ void main() {
       expect(bloc.state.isVideo, isFalse);
       expect(bloc.state.frames, isEmpty);
       expect(editor.frameCounts, isEmpty);
+    });
+
+    test('with limits a long video keeps only what they allow, the handles '
+        'cannot select more and the export carries them', () async {
+      const MediaEditorLimits limits = MediaEditorLimits(
+        maxVideoLength: Duration(seconds: 20),
+        maxVideoBytes: 15000000,
+      );
+      await bloc.close();
+      bloc = MediaEditorBloc(
+        LoadMedia(editor),
+        LoadTrimFrames(editor),
+        ExportEdit(editor),
+        CancelExport(editor),
+        DiscardExport(editor),
+        LoadSticker(library),
+        (MediaEditorResult result) async => true,
+        limits: limits,
+      );
+      editor.videoMedia = const MediaInfo(
+        width: 1080,
+        height: 1920,
+        duration: Duration(minutes: 3),
+      );
+
+      await open();
+      expect(bloc.state.edit.trimEnd, const Duration(seconds: 20));
+
+      await send(const MediaEditorTrimEndChanged(Duration(seconds: 90)));
+      expect(bloc.state.edit.trimEnd, const Duration(seconds: 20));
+
+      await send(const MediaEditorTrimStartChanged(Duration(seconds: 5)));
+      await send(const MediaEditorTrimEndChanged(Duration(seconds: 90)));
+      expect(bloc.state.edit.trimEnd, const Duration(seconds: 25));
+
+      await share();
+      expect(editor.exports.single.limits, limits);
     });
 
     test('a long video keeps the first sixty seconds', () async {

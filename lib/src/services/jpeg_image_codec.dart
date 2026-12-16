@@ -5,7 +5,7 @@ import 'package:image/image.dart' as img;
 
 /// Decodes images and encodes them as JPEG.
 abstract final class JpegImageCodec {
-  /// The JPEG quality of [encode], from 1 to 100.
+  /// The JPEG quality [encode] uses when none is given, from 1 to 100.
   static const int quality = 90;
 
   /// Decodes encoded image [bytes].
@@ -49,8 +49,12 @@ abstract final class JpegImageCodec {
     }
   }
 
-  /// Encodes [image] as a JPEG on a background isolate.
-  static Future<Uint8List> encode(ui.Image image) async {
+  /// Encodes [image] as a JPEG of [quality], from 1 to 100, on a background
+  /// isolate.
+  static Future<Uint8List> encode(
+    ui.Image image, {
+    int quality = JpegImageCodec.quality,
+  }) async {
     final ByteData? pixels = await image.toByteData(
       format: ui.ImageByteFormat.rawRgba,
     );
@@ -58,6 +62,7 @@ abstract final class JpegImageCodec {
       pixels!.buffer.asUint8List(),
       image.width,
       image.height,
+      quality,
     ));
   }
 
@@ -68,8 +73,8 @@ abstract final class JpegImageCodec {
   }
 }
 
-Uint8List _encodeJpeg((Uint8List, int, int) input) {
-  final (Uint8List pixels, int width, int height) = input;
+Uint8List _encodeJpeg((Uint8List, int, int, int) input) {
+  final (Uint8List pixels, int width, int height, int quality) = input;
   final img.Image image = img.Image.fromBytes(
     width: width,
     height: height,
@@ -77,5 +82,5 @@ Uint8List _encodeJpeg((Uint8List, int, int) input) {
     numChannels: 4,
     order: img.ChannelOrder.rgba,
   );
-  return img.encodeJpg(image, quality: JpegImageCodec.quality);
+  return img.encodeJpg(image, quality: quality);
 }

@@ -49,6 +49,7 @@ class VideoRenderJob {
     required this.outputWidth,
     required this.outputHeight,
     this.overlayPng,
+    this.maxBytes,
   });
 
   /// The path of the video to read.
@@ -93,6 +94,10 @@ class VideoRenderJob {
   /// A transparent PNG with the text and stickers, drawn over the whole
   /// output.
   final Uint8List? overlayPng;
+
+  /// The largest MP4 to write, in bytes: the video is encoded at a bitrate
+  /// that keeps it below this size. Null sets no limit.
+  final int? maxBytes;
 }
 
 /// Thrown into a render's stream when [VideoRenderer.cancel] stopped it.
@@ -221,7 +226,8 @@ class ProVideoEditorRenderer implements VideoRenderer {
           imageLayers: [
             ImageLayer(image: EditorLayerImage.memory(plan.job.overlayPng!)),
           ],
-          qualityConfig: _quality(plan.job),
+          qualityConfig: _quality(plan),
+          shouldOptimizeForNetworkUse: true,
         ),
         progress,
         from: _firstPassShare,
@@ -247,16 +253,17 @@ class ProVideoEditorRenderer implements VideoRenderer {
         height: crops ? job.cropHeight : null,
         rotateTurns: job.rotateTurns,
       ),
-      qualityConfig: _quality(job),
+      qualityConfig: _quality(plan),
+      shouldOptimizeForNetworkUse: !plan.twoPasses,
     );
   }
 
-  static VideoQualityConfig _quality(VideoRenderJob job) =>
+  static VideoQualityConfig _quality(VideoRenderPlan plan) =>
       VideoQualityConfig.custom(
-        bitrate: VideoQualityPreset.custom.bitrate,
+        bitrate: plan.bitrate(VideoQualityPreset.custom.bitrate),
         resolution: Size(
-          job.outputWidth.toDouble(),
-          job.outputHeight.toDouble(),
+          plan.job.outputWidth.toDouble(),
+          plan.job.outputHeight.toDouble(),
         ),
       );
 

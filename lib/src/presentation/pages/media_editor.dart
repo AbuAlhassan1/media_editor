@@ -108,6 +108,7 @@ class _MediaEditorState extends State<MediaEditor> {
             DiscardExport(_editor),
             LoadSticker(_stickers),
             _publish,
+            limits: widget.config.limits,
           )..add(MediaEditorOpened(widget.input)),
           child: const MediaEditorView(),
         ),

@@ -51,7 +51,11 @@ class TrimCropView extends StatelessWidget {
                   padding: _nextPadding(config),
                   child: Row(
                     children: [
-                      const Expanded(child: EditorAspectChips()),
+                      Expanded(
+                        child: EditorAspectChips.isShown(config)
+                            ? const EditorAspectChips()
+                            : const SizedBox.shrink(),
+                      ),
                       SizedBox(width: EditorSpacing.s8 * scale),
                       _next(context, config),
                     ],
@@ -78,13 +82,15 @@ class TrimCropView extends StatelessWidget {
               child: cropArea,
             ),
           ),
-          Padding(
-            padding: EdgeInsetsDirectional.symmetric(
-              horizontal: EditorSpacing.s16 * scale,
+          if (EditorAspectChips.isShown(config)) ...[
+            Padding(
+              padding: EdgeInsetsDirectional.symmetric(
+                horizontal: EditorSpacing.s16 * scale,
+              ),
+              child: const EditorAspectChips(),
             ),
-            child: const EditorAspectChips(),
-          ),
-          SizedBox(height: EditorSpacing.s8 * scale),
+            SizedBox(height: EditorSpacing.s8 * scale),
+          ],
           ..._controls(state, config),
           Padding(
             padding: _nextPadding(config),
@@ -139,14 +145,16 @@ class TrimCropView extends StatelessWidget {
   List<Widget> _controls(MediaEditorState state, MediaEditorConfig config) {
     final double scale = config.scale;
     return [
-      Padding(
-        padding: EdgeInsetsDirectional.symmetric(
-          horizontal: EditorSpacing.s16 * scale,
+      if (!config.filtersOnDecorate)
+        Padding(
+          padding: EdgeInsetsDirectional.symmetric(
+            horizontal: EditorSpacing.s16 * scale,
+          ),
+          child: const EditorFilterChips(),
         ),
-        child: const EditorFilterChips(),
-      ),
       if (state.isVideo) ...[
-        SizedBox(height: EditorSpacing.s16 * scale),
+        if (!config.filtersOnDecorate)
+          SizedBox(height: EditorSpacing.s16 * scale),
         const TrimLength(),
         SizedBox(height: EditorSpacing.s8 * scale),
         Padding(

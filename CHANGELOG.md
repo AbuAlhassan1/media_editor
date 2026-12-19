@@ -1,7 +1,9 @@
 ## 0.2.1
 
 - New `MediaEditorConfig.aspects`: the crop aspects offered, in order. The editor opens with the first, and with only one no aspect choice is shown.
-- New `MediaEditorConfig.fullScreenCrop`: the trim and crop step shows the media on the whole screen, with the crop frame, the title, the controls and Next over it, like the decorate step. Off by default.
+- New `MediaEditorConfig.fullScreenCrop`: the trim and crop step shows the whole media on the whole screen, fitted inside it, with the crop frame, the title, the controls and Next over it, like the decorate step. Off by default.
+- New `MediaEditorConfig.rotate`: set it to false to hide Rotate.
+- New `MediaEditorConfig.filtersOnDecorate`: the color filters are offered on the decorate step, above Share, instead of on the trim and crop step.
 
 ## 0.2.0
 

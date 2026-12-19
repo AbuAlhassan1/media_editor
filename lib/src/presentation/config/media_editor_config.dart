@@ -17,6 +17,8 @@ class MediaEditorConfig {
     this.limits = const MediaEditorLimits(),
     this.aspects = MediaAspect.values,
     this.fullScreenCrop = false,
+    this.rotate = true,
+    this.filtersOnDecorate = false,
   }) : assert(aspects.length > 0, 'aspects needs at least one aspect');
 
   /// A ready-made config: [MediaEditorTheme.dark], [MediaEditorStrings.english]
@@ -26,6 +28,8 @@ class MediaEditorConfig {
     MediaEditorLimits limits = const MediaEditorLimits(),
     List<MediaAspect> aspects = MediaAspect.values,
     bool fullScreenCrop = false,
+    bool rotate = true,
+    bool filtersOnDecorate = false,
   }) : this(
          theme: const MediaEditorTheme.dark(),
          strings: const MediaEditorStrings.english(),
@@ -34,6 +38,8 @@ class MediaEditorConfig {
          limits: limits,
          aspects: aspects,
          fullScreenCrop: fullScreenCrop,
+         rotate: rotate,
+         filtersOnDecorate: filtersOnDecorate,
        );
 
   /// The colors, text styles and sizes of the editor.
@@ -59,9 +65,16 @@ class MediaEditorConfig {
   /// shown. Defaults to every [MediaAspect].
   final List<MediaAspect> aspects;
 
-  /// Whether the trim and crop step shows the media on the whole screen, with
-  /// the crop frame, the title, the controls and Next over it, as the
-  /// decorate step does. Defaults to false: the media sits between the title
-  /// and the controls.
+  /// Whether the trim and crop step shows the whole media on the whole
+  /// screen, fitted inside it, with the crop frame, the title, the controls
+  /// and Next over it, as the decorate step does. Defaults to false: the media
+  /// sits between the title and the controls.
   final bool fullScreenCrop;
+
+  /// Whether the trim and crop step offers Rotate. Defaults to true.
+  final bool rotate;
+
+  /// Whether the color filters are offered on the decorate step instead of
+  /// the trim and crop step. Defaults to false.
+  final bool filtersOnDecorate;
 }

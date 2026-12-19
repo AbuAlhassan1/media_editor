@@ -28,6 +28,8 @@ void main() {
     WidgetTester tester, {
     List<MediaAspect> aspects = const [MediaAspect.free],
     bool fullScreenCrop = true,
+    bool rotate = false,
+    bool filtersOnDecorate = true,
   }) async {
     final EditorHarness probe = EditorHarness();
     harness = EditorHarness(
@@ -37,6 +39,8 @@ void main() {
         components: probe.components,
         aspects: aspects,
         fullScreenCrop: fullScreenCrop,
+        rotate: rotate,
+        filtersOnDecorate: filtersOnDecorate,
       ),
     );
     await harness.open(tester, video);
@@ -47,28 +51,73 @@ void main() {
         tester.element(find.byType(EditorAspectChips)),
       );
 
-  testWidgets('the media fills the screen with the crop frame, the title, '
-      'Rotate and Next over it, and no aspect choice', (tester) async {
+  testWidgets('the whole media fills the screen with the crop frame, the '
+      'title, the trim bar and Next over it, and no other control', (
+    tester,
+  ) async {
     await open(tester);
 
     expect(tester.getRect(find.byType(CropArea)), Offset.zero & screen);
     final Rect media = tester.getRect(find.byType(EditorMedia));
     expect(media.width, closeTo(screen.width, 0.5));
+    expect(media.height, closeTo(screen.width * 1920 / 1080, 0.5));
     expect(media.center.dy, closeTo(screen.height / 2, 0.5));
     expect(find.byType(EditorMediaShade), findsOneWidget);
     expect(find.text('Trim and crop'), findsOneWidget);
-    for (final String label in ['Free', '9:16', '1:1', '4:5']) {
+    for (final String label in [
+      'Free',
+      '9:16',
+      '1:1',
+      '4:5',
+      'Rotate',
+      'Original',
+      'B&W',
+    ]) {
       expect(find.text(label), findsNothing);
     }
-    expect(find.text('Rotate'), findsOneWidget);
+    expect(find.byType(EditorAspectChips), findsNothing);
     expect(find.byType(TrimBar), findsOneWidget);
-    final Rect next = tester.getRect(find.text('Next'));
-    expect(next.center.dx, greaterThan(screen.width / 2));
     expect(
-      tester.getCenter(find.text('Rotate')).dy,
-      closeTo(next.center.dy, 1),
+      tester.getCenter(find.text('Next')).dx,
+      greaterThan(screen.width / 2),
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the filters are on the decorate step, above Share, and color '
+      'the media there', (tester) async {
+    await open(tester);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DecorateView), findsOneWidget);
+    for (final String label in ['Original', 'B&W', 'Warm', 'Cool', 'Vivid']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    expect(
+      tester.getRect(find.text('Warm')).bottom,
+      lessThan(tester.getRect(find.text('Share now')).top),
+    );
+
+    await tester.tap(find.text('Warm'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ColorFiltered), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('with Rotate and one aspect, only Rotate sits beside Next', (
+    tester,
+  ) async {
+    await open(tester, rotate: true);
+
+    expect(find.text('Rotate'), findsOneWidget);
+    expect(find.text('Free'), findsNothing);
+    expect(
+      tester.getCenter(find.text('Rotate')).dy,
+      closeTo(tester.getCenter(find.text('Next')).dy, 1),
+    );
   });
 
   testWidgets('Next still goes on to decorate', (tester) async {
@@ -86,6 +135,8 @@ void main() {
       tester,
       aspects: const [MediaAspect.square, MediaAspect.free],
       fullScreenCrop: false,
+      rotate: true,
+      filtersOnDecorate: false,
     );
 
     expect(editorOf(tester).state.edit.aspect, MediaAspect.square);

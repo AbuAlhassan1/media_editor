@@ -13,6 +13,9 @@ import '../../helpers/editor_spacing.dart';
 class EditorAspectChips extends StatelessWidget {
   const EditorAspectChips({super.key});
 
+  static bool isShown(MediaEditorConfig config) =>
+      config.aspects.length > 1 || config.rotate;
+
   @override
   Widget build(BuildContext context) {
     final MediaAspect aspect = context.select<MediaEditorBloc, MediaAspect>(
@@ -36,11 +39,12 @@ class EditorAspectChips extends StatelessWidget {
               onChanged: (item) => bloc.add(MediaEditorAspectSelected(item)),
             ),
           ),
-        config.components.actionButton(
-          style: MediaEditorButton.choiceChip,
-          label: config.strings.rotate,
-          onPressed: () => bloc.add(const MediaEditorRotatePressed()),
-        ),
+        if (config.rotate)
+          config.components.actionButton(
+            style: MediaEditorButton.choiceChip,
+            label: config.strings.rotate,
+            onPressed: () => bloc.add(const MediaEditorRotatePressed()),
+          ),
       ],
     );
   }

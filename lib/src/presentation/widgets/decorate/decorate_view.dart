@@ -13,6 +13,7 @@ import '../../helpers/layer_gesture_tracker.dart';
 import '../../helpers/media_editor_handlers.dart';
 import '../editor_close_button.dart';
 import '../editor_media_shade.dart';
+import '../trim_crop/editor_filter_chips.dart';
 import 'decorate_canvas.dart';
 import 'editor_tool.dart';
 import 'editor_tools.dart';
@@ -111,15 +112,45 @@ class _DecorateViewState extends State<DecorateView> {
                         )
                       else
                         PositionedDirectional(
-                          end: EditorSpacing.s16 * scale,
+                          start: 0,
+                          end: 0,
                           bottom: EditorGap.trim(
                             EditorSpacing.s16 * scale,
                             shareSlop,
                           ),
-                          child: config.components.actionButton(
-                            style: MediaEditorButton.onDarkPill,
-                            label: config.strings.share,
-                            onPressed: () => shareEdit(context, _canvas),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (config.filtersOnDecorate) ...[
+                                Padding(
+                                  padding: EdgeInsetsDirectional.symmetric(
+                                    horizontal: EditorSpacing.s16 * scale,
+                                  ),
+                                  child: const EditorFilterChips(),
+                                ),
+                                SizedBox(
+                                  height: EditorGap.trim(
+                                    EditorSpacing.s16 * scale,
+                                    shareSlop,
+                                  ),
+                                ),
+                              ],
+                              Padding(
+                                padding: EdgeInsetsDirectional.only(
+                                  end: EditorSpacing.s16 * scale,
+                                ),
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: config.components.actionButton(
+                                    style: MediaEditorButton.onDarkPill,
+                                    label: config.strings.share,
+                                    onPressed: () =>
+                                        shareEdit(context, _canvas),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                     ],

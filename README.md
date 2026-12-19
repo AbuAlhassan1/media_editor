@@ -146,17 +146,21 @@ final MediaEditorConfig config = MediaEditorConfig.material(
 
 ## The crop step
 
-By default the trim and crop step offers every `MediaAspect` and shows the media between the title and the controls. Two options change that:
+By default the trim and crop step offers every `MediaAspect`, Rotate and the color filters, and shows the media between the title and the controls. These options change that:
 
 ```dart
 final MediaEditorConfig config = MediaEditorConfig.material(
   aspects: const [MediaAspect.free],
   fullScreenCrop: true,
+  rotate: false,
+  filtersOnDecorate: true,
 );
 ```
 
-- **`aspects`**: the aspects offered, in order. The editor opens with the first one. With a single aspect, the aspect choice is hidden and only Rotate stays.
-- **`fullScreenCrop`**: the media fills the screen, as on the decorate step, and the crop frame, the title, the controls and Next sit over it.
+- **`aspects`**: the aspects offered, in order. The editor opens with the first one. With a single aspect, the aspect choice is hidden.
+- **`fullScreenCrop`**: the whole media fills the screen, fitted inside it as on the decorate step, and the crop frame, the title, the controls and Next sit over it.
+- **`rotate`**: false hides Rotate.
+- **`filtersOnDecorate`**: the color filters move to the decorate step, above Share. With all four options above, the crop step shows only the crop frame, the title, a video's trim bar and Next.
 
 To replace the platform services, for example with fakes in tests, pass `services: MediaEditorServices(library: ..., videos: ..., photos: ..., playback: ...)`.
 

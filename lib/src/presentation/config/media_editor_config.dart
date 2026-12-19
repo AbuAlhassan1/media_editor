@@ -1,3 +1,4 @@
+import '../../domain/entities/media_aspect.dart';
 import '../../domain/entities/media_editor_limits.dart';
 import '../defaults/material_media_editor_components.dart';
 import 'media_editor_components.dart';
@@ -14,19 +15,31 @@ class MediaEditorConfig {
     required this.components,
     this.scale = 1,
     this.limits = const MediaEditorLimits(),
-  });
+    this.aspects = MediaAspect.values,
+    this.fullScreenCrop = false,
+    this.rotate = true,
+    this.filtersOnDecorate = false,
+  }) : assert(aspects.length > 0, 'aspects needs at least one aspect');
 
   /// A ready-made config: [MediaEditorTheme.dark], [MediaEditorStrings.english]
   /// and [MaterialMediaEditorComponents], all sized by [scale].
   MediaEditorConfig.material({
     double scale = 1,
     MediaEditorLimits limits = const MediaEditorLimits(),
+    List<MediaAspect> aspects = MediaAspect.values,
+    bool fullScreenCrop = false,
+    bool rotate = true,
+    bool filtersOnDecorate = false,
   }) : this(
          theme: const MediaEditorTheme.dark(),
          strings: const MediaEditorStrings.english(),
          components: MaterialMediaEditorComponents(scale: scale),
          scale: scale,
          limits: limits,
+         aspects: aspects,
+         fullScreenCrop: fullScreenCrop,
+         rotate: rotate,
+         filtersOnDecorate: filtersOnDecorate,
        );
 
   /// The colors, text styles and sizes of the editor.
@@ -46,4 +59,22 @@ class MediaEditorConfig {
   /// The longest video and the largest files the editor exports. Defaults to
   /// videos of at most 60 seconds and no size limit.
   final MediaEditorLimits limits;
+
+  /// The crop aspects offered on the trim and crop step, in order. The editor
+  /// opens with the first one. With a single aspect, no aspect choice is
+  /// shown. Defaults to every [MediaAspect].
+  final List<MediaAspect> aspects;
+
+  /// Whether the trim and crop step shows the whole media on the whole
+  /// screen, fitted inside it, with the crop frame, the title, the controls
+  /// and Next over it, as the decorate step does. Defaults to false: the media
+  /// sits between the title and the controls.
+  final bool fullScreenCrop;
+
+  /// Whether the trim and crop step offers Rotate. Defaults to true.
+  final bool rotate;
+
+  /// Whether the color filters are offered on the decorate step instead of
+  /// the trim and crop step. Defaults to false.
+  final bool filtersOnDecorate;
 }

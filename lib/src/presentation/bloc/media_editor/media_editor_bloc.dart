@@ -44,6 +44,7 @@ class MediaEditorBloc extends Bloc<MediaEditorEvent, MediaEditorState> {
     this._loadSticker,
     this._publish, {
     this._limits = const MediaEditorLimits(),
+    this._aspect = MediaAspect.free,
   }) : super(const MediaEditorState()) {
     on<MediaEditorOpened>(_onOpened);
     on<MediaEditorRetried>(_onRetried);
@@ -147,6 +148,7 @@ class MediaEditorBloc extends Bloc<MediaEditorEvent, MediaEditorState> {
   final LoadSticker _loadSticker;
   final MediaEditorExported _publish;
   final MediaEditorLimits _limits;
+  final MediaAspect _aspect;
   StreamSubscription<DataState<MediaExport>>? _exporting;
   int _attempt = 0;
   int _loads = 0;
@@ -196,7 +198,10 @@ class MediaEditorBloc extends Bloc<MediaEditorEvent, MediaEditorState> {
           state.copyWith(
             status: MediaEditorStatus.ready,
             media: data,
-            edit: MediaEdit.initial(data, limit: _limits.maxVideoLength),
+            edit: MediaEdit.initial(
+              data,
+              limit: _limits.maxVideoLength,
+            ).withAspect(_aspect, data),
           ),
         );
         if (input.isVideo) await _showFrames(emit, input, data, load);

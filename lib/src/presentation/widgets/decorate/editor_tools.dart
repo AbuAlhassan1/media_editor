@@ -32,7 +32,7 @@ class EditorTools extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       spacing: EditorGap.trim(
-        EditorSpacing.s14 * scale,
+        (config.toolLabels ? EditorSpacing.s14 : EditorSpacing.s12) * scale,
         EditorTool.slopOf(config) * 2,
       ),
       children: [

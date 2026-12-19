@@ -165,6 +165,7 @@ final MediaEditorConfig config = MediaEditorConfig.material(
 - **`shareOnTop`**: Share sits at the top of the decorate step, across from the close button, with the tools under it.
 - **`filtersAsTool`**: the decorate step's filters stay hidden until the Filters tool, under the text tool, is tapped.
 - **`dottedCropFrame`**: the crop frame is a dotted line.
+- **`toolLabels`**: false makes the decorate step's tools round icon buttons without their names.
 
 To replace the platform services, for example with fakes in tests, pass `services: MediaEditorServices(library: ..., videos: ..., photos: ..., playback: ...)`.
 

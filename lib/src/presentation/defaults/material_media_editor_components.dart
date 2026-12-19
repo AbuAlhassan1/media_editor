@@ -14,6 +14,7 @@ import '../config/media_editor_theme.dart';
 import 'material_editor_failure_view.dart';
 import 'material_editor_gallery_cell.dart';
 import 'material_editor_limited_bar.dart';
+import 'filter_glyph.dart';
 
 /// Ready-made [MediaEditorComponents] built from plain Material widgets.
 ///
@@ -169,7 +170,9 @@ class MaterialMediaEditorComponents extends MediaEditorComponents {
     MediaEditorIcon icon, {
     required double size,
     required Color color,
-  }) => Icon(_iconOf(icon), size: size * scale, color: color);
+  }) => icon == MediaEditorIcon.filter
+      ? FilterGlyph(size: size * scale, color: color)
+      : Icon(_iconOf(icon), size: size * scale, color: color);
 
   @override
   Widget textButton({
@@ -352,6 +355,6 @@ class MaterialMediaEditorComponents extends MediaEditorComponents {
     MediaEditorIcon.sticker => Icons.emoji_emotions_outlined,
     MediaEditorIcon.crop => Icons.crop_rotate,
     MediaEditorIcon.trash => Icons.delete_outline,
-    MediaEditorIcon.filter => Icons.auto_awesome_outlined,
+    MediaEditorIcon.filter => Icons.filter_vintage_outlined,
   };
 }

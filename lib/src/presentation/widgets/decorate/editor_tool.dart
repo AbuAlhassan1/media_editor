@@ -20,6 +20,9 @@ class EditorTool extends StatelessWidget {
   static const double circleSize = 40;
   static const double iconSize = 20;
   static const double fillOpacity = 0.35;
+  static const double iconOnlyFillOpacity = 0.55;
+  static const double outlineOpacity = 0.3;
+  static const double outlineWidth = 1;
 
   static double slopOf(MediaEditorConfig config) =>
       config.components.slopFor(circleSize * config.scale);
@@ -43,17 +46,20 @@ class EditorTool extends StatelessWidget {
       selected: selected,
       enabled: onPressed != null,
       onPressed: onPressed,
-      shape: const StadiumBorder(),
+      shape: config.toolLabels ? const StadiumBorder() : const CircleBorder(),
       slop: EdgeInsets.symmetric(vertical: slopOf(config)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: EditorSpacing.s8 * scale,
         children: [
-          Text(
-            label,
-            maxLines: 1,
-            style: config.theme.toolLabel.copyWith(color: config.theme.onMedia),
-          ),
+          if (config.toolLabels)
+            Text(
+              label,
+              maxLines: 1,
+              style: config.theme.toolLabel.copyWith(
+                color: config.theme.onMedia,
+              ),
+            ),
           SizedBox.square(
             dimension: circleSize * scale,
             child: DecoratedBox(
@@ -64,9 +70,18 @@ class EditorTool extends StatelessWidget {
                           color: config.theme.frame,
                           width: config.theme.frameWidth * scale,
                         )
-                      : BorderSide.none,
+                      : config.toolLabels
+                      ? BorderSide.none
+                      : BorderSide(
+                          color: config.theme.onMedia.withValues(
+                            alpha: outlineOpacity,
+                          ),
+                          width: outlineWidth * scale,
+                        ),
                 ),
-                color: config.theme.shade.withValues(alpha: fillOpacity),
+                color: config.theme.shade.withValues(
+                  alpha: config.toolLabels ? fillOpacity : iconOnlyFillOpacity,
+                ),
               ),
               child: Center(
                 child: glyph != null

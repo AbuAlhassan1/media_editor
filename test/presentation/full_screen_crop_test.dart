@@ -37,6 +37,7 @@ void main() {
     bool shareOnTop = false,
     bool filtersAsTool = false,
     bool dottedCropFrame = false,
+    bool toolLabels = true,
   }) async {
     final EditorHarness probe = EditorHarness();
     harness = EditorHarness(
@@ -52,6 +53,7 @@ void main() {
         shareOnTop: shareOnTop,
         filtersAsTool: filtersAsTool,
         dottedCropFrame: dottedCropFrame,
+        toolLabels: toolLabels,
       ),
     );
     await harness.open(tester, video);
@@ -214,6 +216,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(EditorFilterTiles), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('without tool labels, the tools are icon buttons named only '
+      'for screen readers, and Filters still opens the filters', (
+    tester,
+  ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    await open(
+      tester,
+      filterPreviews: true,
+      shareOnTop: true,
+      filtersAsTool: true,
+      toolLabels: false,
+    );
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    for (final String label in ['Text', 'Filters', 'Stickers']) {
+      expect(find.text(label), findsNothing);
+      expect(find.bySemanticsLabel(label), findsOneWidget);
+    }
+
+    await tester.tap(find.bySemanticsLabel('Filters'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EditorFilterTiles), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
   });
 
   testWidgets('the crop frame is dotted when asked', (tester) async {

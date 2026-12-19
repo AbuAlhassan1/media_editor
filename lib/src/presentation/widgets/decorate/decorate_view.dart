@@ -14,6 +14,7 @@ import '../../helpers/media_editor_handlers.dart';
 import '../editor_close_button.dart';
 import '../editor_media_shade.dart';
 import '../trim_crop/editor_filter_chips.dart';
+import 'editor_filter_tiles.dart';
 import 'decorate_canvas.dart';
 import 'editor_tool.dart';
 import 'editor_tools.dart';
@@ -123,12 +124,15 @@ class _DecorateViewState extends State<DecorateView> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               if (config.filtersOnDecorate) ...[
-                                Padding(
-                                  padding: EdgeInsetsDirectional.symmetric(
-                                    horizontal: EditorSpacing.s16 * scale,
+                                if (config.filterPreviews)
+                                  const EditorFilterTiles()
+                                else
+                                  Padding(
+                                    padding: EdgeInsetsDirectional.symmetric(
+                                      horizontal: EditorSpacing.s16 * scale,
+                                    ),
+                                    child: const EditorFilterChips(),
                                   ),
-                                  child: const EditorFilterChips(),
-                                ),
                                 SizedBox(
                                   height: EditorGap.trim(
                                     EditorSpacing.s16 * scale,

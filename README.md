@@ -160,7 +160,8 @@ final MediaEditorConfig config = MediaEditorConfig.material(
 - **`aspects`**: the aspects offered, in order. The editor opens with the first one. With a single aspect, the aspect choice is hidden.
 - **`fullScreenCrop`**: the whole media fills the screen, fitted inside it as on the decorate step, and the crop frame, the title, the controls and Next sit over it.
 - **`rotate`**: false hides Rotate.
-- **`filtersOnDecorate`**: the color filters move to the decorate step, above Share. With all four options above, the crop step shows only the crop frame, the title, a video's trim bar and Next.
+- **`filtersOnDecorate`**: the color filters move to the decorate step, above Share. With the four options above, the crop step shows only the crop frame, the title, a video's trim bar and Next.
+- **`filterPreviews`**: each color filter is a small portrait tile showing the media with that filter, with its name under it, in place of a chip.
 
 To replace the platform services, for example with fakes in tests, pass `services: MediaEditorServices(library: ..., videos: ..., photos: ..., playback: ...)`.
 

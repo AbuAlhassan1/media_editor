@@ -19,6 +19,7 @@ class MediaEditorConfig {
     this.fullScreenCrop = false,
     this.rotate = true,
     this.filtersOnDecorate = false,
+    this.filterPreviews = false,
   }) : assert(aspects.length > 0, 'aspects needs at least one aspect');
 
   /// A ready-made config: [MediaEditorTheme.dark], [MediaEditorStrings.english]
@@ -30,6 +31,7 @@ class MediaEditorConfig {
     bool fullScreenCrop = false,
     bool rotate = true,
     bool filtersOnDecorate = false,
+    bool filterPreviews = false,
   }) : this(
          theme: const MediaEditorTheme.dark(),
          strings: const MediaEditorStrings.english(),
@@ -40,6 +42,7 @@ class MediaEditorConfig {
          fullScreenCrop: fullScreenCrop,
          rotate: rotate,
          filtersOnDecorate: filtersOnDecorate,
+         filterPreviews: filterPreviews,
        );
 
   /// The colors, text styles and sizes of the editor.
@@ -77,4 +80,9 @@ class MediaEditorConfig {
   /// Whether the color filters are offered on the decorate step instead of
   /// the trim and crop step. Defaults to false.
   final bool filtersOnDecorate;
+
+  /// Whether the color filters are offered as small portrait tiles, each
+  /// showing the media with that filter and its name under it, instead of
+  /// chips with the names alone. Defaults to false.
+  final bool filterPreviews;
 }

@@ -48,6 +48,7 @@ class MediaEditorStrings {
     required this.duration,
     required this.percent,
     required this.failure,
+    this.filters = 'Filters',
   });
 
   /// Ready-made English texts.
@@ -92,6 +93,7 @@ class MediaEditorStrings {
         duration: EnglishMediaEditorTexts.duration,
         percent: EnglishMediaEditorTexts.percent,
         failure: EnglishMediaEditorTexts.failure,
+        filters: 'Filters',
       );
 
   /// The title of the trim and crop step, also the label of its tool.
@@ -204,4 +206,8 @@ class MediaEditorStrings {
 
   /// The message shown for each kind of failure.
   final String Function(MediaEditorFailureKind kind) failure;
+
+  /// The label of the filters tool, shown with
+  /// `MediaEditorConfig.filtersAsTool`. Defaults to `Filters`.
+  final String filters;
 }

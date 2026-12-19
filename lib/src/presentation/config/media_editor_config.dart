@@ -21,6 +21,8 @@ class MediaEditorConfig {
     this.filtersOnDecorate = false,
     this.filterPreviews = false,
     this.shareOnTop = false,
+    this.filtersAsTool = false,
+    this.dottedCropFrame = false,
   }) : assert(aspects.length > 0, 'aspects needs at least one aspect');
 
   /// A ready-made config: [MediaEditorTheme.dark], [MediaEditorStrings.english]
@@ -34,6 +36,8 @@ class MediaEditorConfig {
     bool filtersOnDecorate = false,
     bool filterPreviews = false,
     bool shareOnTop = false,
+    bool filtersAsTool = false,
+    bool dottedCropFrame = false,
   }) : this(
          theme: const MediaEditorTheme.dark(),
          strings: const MediaEditorStrings.english(),
@@ -46,6 +50,8 @@ class MediaEditorConfig {
          filtersOnDecorate: filtersOnDecorate,
          filterPreviews: filterPreviews,
          shareOnTop: shareOnTop,
+         filtersAsTool: filtersAsTool,
+         dottedCropFrame: dottedCropFrame,
        );
 
   /// The colors, text styles and sizes of the editor.
@@ -93,4 +99,13 @@ class MediaEditorConfig {
   /// close button, with the tools under it, instead of at the bottom.
   /// Defaults to false.
   final bool shareOnTop;
+
+  /// Whether the decorate step's filters are hidden until a Filters tool,
+  /// under the text tool, is tapped. Tapping it again hides them. Applies
+  /// with [filtersOnDecorate]. Defaults to false.
+  final bool filtersAsTool;
+
+  /// Whether the crop frame is drawn as a dotted line instead of a solid
+  /// one. Defaults to false.
+  final bool dottedCropFrame;
 }

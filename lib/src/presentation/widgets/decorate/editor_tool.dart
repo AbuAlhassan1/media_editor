@@ -13,6 +13,7 @@ class EditorTool extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.text,
+    this.selected = false,
     super.key,
   });
 
@@ -28,6 +29,9 @@ class EditorTool extends StatelessWidget {
   final MediaEditorIcon? icon;
   final String? text;
 
+  /// Whether what the tool opens is shown; its circle gets a ring.
+  final bool selected;
+
   @override
   Widget build(BuildContext context) {
     final MediaEditorIcon? glyph = icon;
@@ -36,6 +40,7 @@ class EditorTool extends StatelessWidget {
 
     return config.components.pressable(
       label: label,
+      selected: selected,
       enabled: onPressed != null,
       onPressed: onPressed,
       shape: const StadiumBorder(),
@@ -53,7 +58,14 @@ class EditorTool extends StatelessWidget {
             dimension: circleSize * scale,
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                shape: const CircleBorder(),
+                shape: CircleBorder(
+                  side: selected
+                      ? BorderSide(
+                          color: config.theme.frame,
+                          width: config.theme.frameWidth * scale,
+                        )
+                      : BorderSide.none,
+                ),
                 color: config.theme.shade.withValues(alpha: fillOpacity),
               ),
               child: Center(

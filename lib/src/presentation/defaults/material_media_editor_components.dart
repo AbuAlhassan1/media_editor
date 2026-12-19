@@ -352,5 +352,6 @@ class MaterialMediaEditorComponents extends MediaEditorComponents {
     MediaEditorIcon.sticker => Icons.emoji_emotions_outlined,
     MediaEditorIcon.crop => Icons.crop_rotate,
     MediaEditorIcon.trash => Icons.delete_outline,
+    MediaEditorIcon.filter => Icons.auto_awesome_outlined,
   };
 }

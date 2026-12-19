@@ -11,4 +11,8 @@ enum MediaEditorIcon {
 
   /// The trash a layer is dropped on to delete it.
   trash,
+
+  /// Shows or hides the color filters, with
+  /// `MediaEditorConfig.filtersAsTool`.
+  filter,
 }

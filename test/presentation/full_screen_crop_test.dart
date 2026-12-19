@@ -6,6 +6,7 @@ import 'package:media_editor/src/domain/entities/media_filter.dart';
 import 'package:media_editor/src/domain/entities/media_editor_input.dart';
 import 'package:media_editor/src/presentation/bloc/media_editor/media_editor_bloc.dart';
 import 'package:media_editor/src/presentation/config/media_editor_config.dart';
+import 'package:media_editor/src/presentation/widgets/crop/crop_overlay_painter.dart';
 import 'package:media_editor/src/presentation/widgets/decorate/decorate_view.dart';
 import 'package:media_editor/src/presentation/widgets/decorate/editor_filter_tiles.dart';
 import 'package:media_editor/src/presentation/widgets/editor_media.dart';
@@ -34,6 +35,8 @@ void main() {
     bool filtersOnDecorate = true,
     bool filterPreviews = false,
     bool shareOnTop = false,
+    bool filtersAsTool = false,
+    bool dottedCropFrame = false,
   }) async {
     final EditorHarness probe = EditorHarness();
     harness = EditorHarness(
@@ -47,6 +50,8 @@ void main() {
         filtersOnDecorate: filtersOnDecorate,
         filterPreviews: filterPreviews,
         shareOnTop: shareOnTop,
+        filtersAsTool: filtersAsTool,
+        dottedCropFrame: dottedCropFrame,
       ),
     );
     await harness.open(tester, video);
@@ -174,6 +179,53 @@ void main() {
       tester.getRect(find.text('Warm')).top,
       greaterThan(screen.height / 2),
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('with the filters as a tool, they show under a Filters tool '
+      'below Text, only once it is tapped, and hide on a second tap', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      filterPreviews: true,
+      shareOnTop: true,
+      filtersAsTool: true,
+    );
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EditorFilterTiles), findsNothing);
+    final Rect text = tester.getRect(find.text('Text'));
+    final Rect filters = tester.getRect(find.text('Filters'));
+    expect(filters.top, greaterThan(text.bottom));
+    expect(filters.top, lessThan(tester.getRect(find.text('Stickers')).top));
+
+    await tester.tap(find.text('Filters'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EditorFilterTiles), findsOneWidget);
+
+    await tester.tap(find.text('Warm'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EditorFilterTiles), findsOneWidget);
+
+    await tester.tap(find.text('Filters'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EditorFilterTiles), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the crop frame is dotted when asked', (tester) async {
+    await open(tester, dottedCropFrame: true);
+
+    final CustomPaint paint = tester.widget<CustomPaint>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is CustomPaint && widget.painter is CropOverlayPainter,
+      ),
+    );
+    expect((paint.painter! as CropOverlayPainter).dotted, isTrue);
     expect(tester.takeException(), isNull);
   });
 

@@ -105,6 +105,7 @@ class _CropFrameState extends State<CropFrame> {
           frameColor: theme.frame,
           frameWidth: theme.frameWidth * scale,
           gridOpacity: _handle == null ? 0 : 1,
+          dotted: MediaEditorScope.of(context).config.dottedCropFrame,
         ),
       ),
     );

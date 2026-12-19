@@ -14,7 +14,13 @@ import 'editor_tool.dart';
 
 @internal
 class EditorTools extends StatelessWidget {
-  const EditorTools({super.key});
+  const EditorTools({this.filtersOpen = false, this.onFilters, super.key});
+
+  /// Whether the filters are shown, which marks the filters tool.
+  final bool filtersOpen;
+
+  /// Shows or hides the filters; the filters tool shows only when set.
+  final VoidCallback? onFilters;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +41,13 @@ class EditorTools extends StatelessWidget {
           label: config.strings.text,
           onPressed: () => bloc.add(const MediaEditorTextStarted()),
         ),
+        if (onFilters case final VoidCallback toggle)
+          EditorTool(
+            icon: MediaEditorIcon.filter,
+            label: config.strings.filters,
+            selected: filtersOpen,
+            onPressed: toggle,
+          ),
         EditorTool(
           icon: MediaEditorIcon.sticker,
           label: config.strings.stickers,

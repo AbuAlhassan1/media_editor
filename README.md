@@ -107,7 +107,7 @@ The exported file is written to the system temp folder (or `MediaEditorServices.
 
 ## Your own theme, strings and components
 
-`MediaEditorConfig` takes three parts, a scale and optional limits:
+`MediaEditorConfig` takes three parts, a scale, and optional limits and crop options:
 
 ```dart
 const double scale = 1;
@@ -143,6 +143,20 @@ final MediaEditorConfig config = MediaEditorConfig.material(
 - **`maxVideoLength`**: a longer video opens with its first `maxVideoLength` selected, and the trim handles cannot select more.
 - **`maxVideoBytes`**: the video is encoded at a bitrate that keeps the MP4 below this size. Encoders do not hit a bitrate exactly, so an export that still ends up larger fails with `MediaEditorFailureKind.export`.
 - **`maxPhotoBytes`**: the JPEG quality is lowered from 90 until the photo fits. An export that cannot fit fails the same way.
+
+## The crop step
+
+By default the trim and crop step offers every `MediaAspect` and shows the media between the title and the controls. Two options change that:
+
+```dart
+final MediaEditorConfig config = MediaEditorConfig.material(
+  aspects: const [MediaAspect.free],
+  fullScreenCrop: true,
+);
+```
+
+- **`aspects`**: the aspects offered, in order. The editor opens with the first one. With a single aspect, the aspect choice is hidden and only Rotate stays.
+- **`fullScreenCrop`**: the media fills the screen, as on the decorate step, and the crop frame, the title, the controls and Next sit over it.
 
 To replace the platform services, for example with fakes in tests, pass `services: MediaEditorServices(library: ..., videos: ..., photos: ..., playback: ...)`.
 

@@ -1,3 +1,8 @@
+## 0.2.3
+
+- Six more color filters: `MediaFilter.fade`, `sepia`, `noir`, `golden`, `dramatic` and `rose`. An app that gives its own `MediaEditorStrings.filter` needs names for them, and a `switch` over `MediaFilter` needs the new cases.
+- New `MediaEditorConfig.shareOnTop`: Share sits at the top of the decorate step, across from the close button, with the tools under it. Off by default.
+
 ## 0.2.2
 
 - New `MediaEditorConfig.filterPreviews`: the color filters are offered as small portrait tiles, each showing the media with that filter and its name under it, instead of chips with the names alone. Off by default.

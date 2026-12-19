@@ -58,6 +58,12 @@ MediaEditorStrings testStrings(Map<String, String> texts) {
       MediaFilter.warm => 'filter_warm',
       MediaFilter.cool => 'filter_cool',
       MediaFilter.vivid => 'filter_vivid',
+      MediaFilter.fade => 'filter_fade',
+      MediaFilter.sepia => 'filter_sepia',
+      MediaFilter.noir => 'filter_noir',
+      MediaFilter.golden => 'filter_golden',
+      MediaFilter.dramatic => 'filter_dramatic',
+      MediaFilter.rose => 'filter_rose',
     }),
     aspect: (aspect) => text(switch (aspect) {
       MediaAspect.free => 'aspect_free',

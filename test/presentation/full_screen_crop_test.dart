@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:media_editor/src/domain/entities/media_aspect.dart';
+import 'package:media_editor/src/domain/entities/media_filter.dart';
 import 'package:media_editor/src/domain/entities/media_editor_input.dart';
 import 'package:media_editor/src/presentation/bloc/media_editor/media_editor_bloc.dart';
 import 'package:media_editor/src/presentation/config/media_editor_config.dart';
@@ -129,7 +130,7 @@ void main() {
       of: find.byType(EditorFilterTiles),
       matching: find.byType(ColorFiltered),
     );
-    expect(tiles, findsNWidgets(4));
+    expect(tiles, findsNWidgets(MediaFilter.values.length - 1));
     final Rect tile = tester.getRect(tiles.first);
     expect(tile.height, greaterThan(tile.width));
     expect(
@@ -150,7 +151,10 @@ void main() {
     await tester.tap(find.text('Warm'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(ColorFiltered), findsNWidgets(5));
+    expect(
+      find.byType(ColorFiltered),
+      findsNWidgets(MediaFilter.values.length),
+    );
     expect(tester.takeException(), isNull);
   });
 

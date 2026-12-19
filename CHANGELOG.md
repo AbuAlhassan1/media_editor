@@ -6,6 +6,8 @@
   - `maxVideoLength`: the longest part of a video that can be kept, 60 seconds unless you set it. A longer video opens with its first `maxVideoLength` selected.
   - `maxVideoBytes`: the video is encoded at a bitrate that keeps the MP4 below this size, and an export that still ends up larger fails.
   - `maxPhotoBytes`: the JPEG quality is lowered until the photo fits, and an export that cannot fit fails.
+- New `MediaEditorConfig.aspects`: the crop aspects offered, in order. The editor opens with the first, and with only one no aspect choice is shown.
+- New `MediaEditorConfig.fullScreenCrop`: the trim and crop step shows the media on the whole screen, with the crop frame, the title, the controls and Next over it, like the decorate step. Off by default.
 - Exported MP4s have their index at the start (fast start), so they can be streamed and uploaded to services that require it.
 - `VideoRenderJob` and `PhotoRenderJob` have optional `maxBytes` and `colorMatrix`, and `JpegImageCodec.encode` takes an optional `quality`.
 

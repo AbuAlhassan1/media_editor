@@ -21,19 +21,21 @@ class EditorAspectChips extends StatelessWidget {
     final MediaEditorBloc bloc = context.read<MediaEditorBloc>();
     final MediaEditorConfig config = MediaEditorScope.of(context).config;
     final double scale = config.scale;
+    final bool offersAspects = config.aspects.length > 1;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       spacing: EditorSpacing.s8 * scale,
       children: [
-        Expanded(
-          child: config.components.choiceChips<MediaAspect>(
-            items: MediaAspect.values,
-            value: aspect,
-            itemLabel: config.strings.aspect,
-            onChanged: (item) => bloc.add(MediaEditorAspectSelected(item)),
+        if (offersAspects)
+          Expanded(
+            child: config.components.choiceChips<MediaAspect>(
+              items: config.aspects,
+              value: aspect,
+              itemLabel: config.strings.aspect,
+              onChanged: (item) => bloc.add(MediaEditorAspectSelected(item)),
+            ),
           ),
-        ),
         config.components.actionButton(
           style: MediaEditorButton.choiceChip,
           label: config.strings.rotate,

@@ -32,6 +32,7 @@ void main() {
     bool rotate = false,
     bool filtersOnDecorate = true,
     bool filterPreviews = false,
+    bool shareOnTop = false,
   }) async {
     final EditorHarness probe = EditorHarness();
     harness = EditorHarness(
@@ -44,6 +45,7 @@ void main() {
         rotate: rotate,
         filtersOnDecorate: filtersOnDecorate,
         filterPreviews: filterPreviews,
+        shareOnTop: shareOnTop,
       ),
     );
     await harness.open(tester, video);
@@ -149,6 +151,25 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ColorFiltered), findsNWidgets(5));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('with Share on top, it sits across from close, above the '
+      'tools, and still shares', (tester) async {
+    await open(tester, filterPreviews: true, shareOnTop: true);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    final Rect share = tester.getRect(find.text('Share now'));
+    final Rect close = tester.getRect(find.bySemanticsLabel('Close'));
+    expect(share.center.dy, closeTo(close.center.dy, 1));
+    expect(share.center.dx, greaterThan(screen.width / 2));
+    expect(share.bottom, lessThan(tester.getRect(find.text('Text')).top));
+    expect(
+      tester.getRect(find.text('Warm')).top,
+      greaterThan(screen.height / 2),
+    );
     expect(tester.takeException(), isNull);
   });
 

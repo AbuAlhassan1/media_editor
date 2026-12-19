@@ -162,6 +162,7 @@ final MediaEditorConfig config = MediaEditorConfig.material(
 - **`rotate`**: false hides Rotate.
 - **`filtersOnDecorate`**: the color filters move to the decorate step, above Share. With the four options above, the crop step shows only the crop frame, the title, a video's trim bar and Next.
 - **`filterPreviews`**: each color filter is a small portrait tile showing the media with that filter, with its name under it, in place of a chip.
+- **`shareOnTop`**: Share sits at the top of the decorate step, across from the close button, with the tools under it.
 
 To replace the platform services, for example with fakes in tests, pass `services: MediaEditorServices(library: ..., videos: ..., photos: ..., playback: ...)`.
 

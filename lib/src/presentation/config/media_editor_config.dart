@@ -20,6 +20,7 @@ class MediaEditorConfig {
     this.rotate = true,
     this.filtersOnDecorate = false,
     this.filterPreviews = false,
+    this.shareOnTop = false,
   }) : assert(aspects.length > 0, 'aspects needs at least one aspect');
 
   /// A ready-made config: [MediaEditorTheme.dark], [MediaEditorStrings.english]
@@ -32,6 +33,7 @@ class MediaEditorConfig {
     bool rotate = true,
     bool filtersOnDecorate = false,
     bool filterPreviews = false,
+    bool shareOnTop = false,
   }) : this(
          theme: const MediaEditorTheme.dark(),
          strings: const MediaEditorStrings.english(),
@@ -43,6 +45,7 @@ class MediaEditorConfig {
          rotate: rotate,
          filtersOnDecorate: filtersOnDecorate,
          filterPreviews: filterPreviews,
+         shareOnTop: shareOnTop,
        );
 
   /// The colors, text styles and sizes of the editor.
@@ -85,4 +88,9 @@ class MediaEditorConfig {
   /// showing the media with that filter and its name under it, instead of
   /// chips with the names alone. Defaults to false.
   final bool filterPreviews;
+
+  /// Whether Share sits at the top of the decorate step, across from the
+  /// close button, with the tools under it, instead of at the bottom.
+  /// Defaults to false.
+  final bool shareOnTop;
 }

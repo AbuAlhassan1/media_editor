@@ -24,6 +24,12 @@ abstract final class EnglishMediaEditorTexts {
     MediaFilter.warm => 'Warm',
     MediaFilter.cool => 'Cool',
     MediaFilter.vivid => 'Vivid',
+    MediaFilter.fade => 'Fade',
+    MediaFilter.sepia => 'Sepia',
+    MediaFilter.noir => 'Noir',
+    MediaFilter.golden => 'Golden',
+    MediaFilter.dramatic => 'Dramatic',
+    MediaFilter.rose => 'Rose',
   };
 
   static String length(String duration) => 'Length, $duration';

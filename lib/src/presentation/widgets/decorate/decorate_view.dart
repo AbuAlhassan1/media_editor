@@ -27,6 +27,7 @@ class DecorateView extends StatefulWidget {
 
   static const double closeTop = 14;
   static const double toolsTop = 64;
+  static const double toolsTopUnderShare = 84;
 
   @override
   State<DecorateView> createState() => _DecorateViewState();
@@ -62,6 +63,11 @@ class _DecorateViewState extends State<DecorateView> {
       MediaEditorButton.onDarkPill,
     );
     final double closeSlop = EditorCloseButton.slopOf(config.components);
+    final Widget share = config.components.actionButton(
+      style: MediaEditorButton.onDarkPill,
+      label: config.strings.share,
+      onPressed: () => shareEdit(context, _canvas),
+    );
 
     return BlocListener<MediaEditorBloc, MediaEditorState>(
       listenWhen: (previous, current) =>
@@ -92,9 +98,27 @@ class _DecorateViewState extends State<DecorateView> {
                         ),
                         child: const EditorCloseButton(),
                       ),
+                      if (config.shareOnTop)
+                        PositionedDirectional(
+                          top:
+                              (DecorateView.closeTop +
+                                  EditorCloseButton.size / 2) *
+                              scale,
+                          end: EditorGap.trim(
+                            EditorSpacing.s16 * scale,
+                            shareSlop,
+                          ),
+                          child: FractionalTranslation(
+                            translation: const Offset(0, -0.5),
+                            child: share,
+                          ),
+                        ),
                       PositionedDirectional(
                         top:
-                            DecorateView.toolsTop * scale -
+                            (config.shareOnTop
+                                    ? DecorateView.toolsTopUnderShare
+                                    : DecorateView.toolsTop) *
+                                scale -
                             EditorTool.slopOf(config),
                         end: EditorSpacing.s16 * scale,
                         child: const EditorTools(),
@@ -133,27 +157,24 @@ class _DecorateViewState extends State<DecorateView> {
                                     ),
                                     child: const EditorFilterChips(),
                                   ),
-                                SizedBox(
-                                  height: EditorGap.trim(
-                                    EditorSpacing.s16 * scale,
-                                    shareSlop,
+                                if (!config.shareOnTop)
+                                  SizedBox(
+                                    height: EditorGap.trim(
+                                      EditorSpacing.s16 * scale,
+                                      shareSlop,
+                                    ),
                                   ),
-                                ),
                               ],
-                              Padding(
-                                padding: EdgeInsetsDirectional.only(
-                                  end: EditorSpacing.s16 * scale,
-                                ),
-                                child: Align(
-                                  alignment: AlignmentDirectional.centerEnd,
-                                  child: config.components.actionButton(
-                                    style: MediaEditorButton.onDarkPill,
-                                    label: config.strings.share,
-                                    onPressed: () =>
-                                        shareEdit(context, _canvas),
+                              if (!config.shareOnTop)
+                                Padding(
+                                  padding: EdgeInsetsDirectional.only(
+                                    end: EditorSpacing.s16 * scale,
+                                  ),
+                                  child: Align(
+                                    alignment: AlignmentDirectional.centerEnd,
+                                    child: share,
                                   ),
                                 ),
-                              ),
                             ],
                           ),
                         ),

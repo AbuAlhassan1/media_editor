@@ -37,6 +37,7 @@ class _DecorateViewState extends State<DecorateView> {
   final GlobalKey _canvas = GlobalKey();
   final GlobalKey _trash = GlobalKey();
   late final LayerGestureTracker _tracker;
+  bool _filtersOpen = false;
 
   @override
   void initState() {
@@ -121,7 +122,14 @@ class _DecorateViewState extends State<DecorateView> {
                                 scale -
                             EditorTool.slopOf(config),
                         end: EditorSpacing.s16 * scale,
-                        child: const EditorTools(),
+                        child: EditorTools(
+                          filtersOpen: _filtersOpen,
+                          onFilters:
+                              config.filtersOnDecorate && config.filtersAsTool
+                              ? () =>
+                                    setState(() => _filtersOpen = !_filtersOpen)
+                              : null,
+                        ),
                       ),
                       if (state.isDragging)
                         PositionedDirectional(
@@ -147,7 +155,8 @@ class _DecorateViewState extends State<DecorateView> {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              if (config.filtersOnDecorate) ...[
+                              if (config.filtersOnDecorate &&
+                                  (!config.filtersAsTool || _filtersOpen)) ...[
                                 if (config.filterPreviews)
                                   const EditorFilterTiles()
                                 else

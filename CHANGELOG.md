@@ -1,3 +1,10 @@
+## 0.2.4
+
+- New `MediaEditorConfig.filtersAsTool`: on the decorate step the filters stay hidden until a Filters tool, under the text tool, is tapped; a second tap hides them. Off by default.
+- New `MediaEditorConfig.dottedCropFrame`: the crop frame is a dotted line. Off by default.
+- New `MediaEditorConfig.toolLabels`: set it to false to make the decorate step's tools round icon buttons, with their names kept for screen readers.
+- New `MediaEditorStrings.filters`, the Filters tool's label, defaulting to `Filters`, and `MediaEditorIcon.filter`, its icon, drawn by default as three overlapping rings. An app with its own `MediaEditorComponents.icon` needs to draw it.
+
 ## 0.2.3
 
 - Six more color filters: `MediaFilter.fade`, `sepia`, `noir`, `golden`, `dramatic` and `rose`. An app that gives its own `MediaEditorStrings.filter` needs names for them, and a `switch` over `MediaFilter` needs the new cases.

@@ -1,6 +1,6 @@
 name: media_editor
 description: Trim, crop, rotate and filter photos and videos, add stickers and text, and export a 9:16 story-style file. Fully themeable, RTL-ready.
-version: 0.2.3
+version: 0.2.4
 repository: https://github.com/AbuAlhassan1/media_editor
 issue_tracker: https://github.com/AbuAlhassan1/media_editor/issues
 topics:

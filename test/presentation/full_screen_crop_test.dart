@@ -6,6 +6,7 @@ import 'package:media_editor/src/domain/entities/media_editor_input.dart';
 import 'package:media_editor/src/presentation/bloc/media_editor/media_editor_bloc.dart';
 import 'package:media_editor/src/presentation/config/media_editor_config.dart';
 import 'package:media_editor/src/presentation/widgets/decorate/decorate_view.dart';
+import 'package:media_editor/src/presentation/widgets/decorate/editor_filter_tiles.dart';
 import 'package:media_editor/src/presentation/widgets/editor_media.dart';
 import 'package:media_editor/src/presentation/widgets/editor_media_shade.dart';
 import 'package:media_editor/src/presentation/widgets/trim_crop/crop_area.dart';
@@ -30,6 +31,7 @@ void main() {
     bool fullScreenCrop = true,
     bool rotate = false,
     bool filtersOnDecorate = true,
+    bool filterPreviews = false,
   }) async {
     final EditorHarness probe = EditorHarness();
     harness = EditorHarness(
@@ -41,6 +43,7 @@ void main() {
         fullScreenCrop: fullScreenCrop,
         rotate: rotate,
         filtersOnDecorate: filtersOnDecorate,
+        filterPreviews: filterPreviews,
       ),
     );
     await harness.open(tester, video);
@@ -104,6 +107,48 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ColorFiltered), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('with previews, the filters are portrait tiles above Share, '
+      'each showing the media with its filter, and a tap picks one', (
+    tester,
+  ) async {
+    await open(tester, filterPreviews: true);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EditorFilterTiles), findsOneWidget);
+    for (final String label in ['Original', 'B&W', 'Warm', 'Cool', 'Vivid']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    final Finder tiles = find.descendant(
+      of: find.byType(EditorFilterTiles),
+      matching: find.byType(ColorFiltered),
+    );
+    expect(tiles, findsNWidgets(4));
+    final Rect tile = tester.getRect(tiles.first);
+    expect(tile.height, greaterThan(tile.width));
+    expect(
+      tester.getRect(find.text('Warm')).bottom,
+      lessThan(tester.getRect(find.text('Share now')).top),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Original')),
+      matchesSemantics(
+        isButton: true,
+        isSelected: true,
+        hasSelectedState: true,
+        hasTapAction: true,
+        label: 'Original',
+      ),
+    );
+
+    await tester.tap(find.text('Warm'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ColorFiltered), findsNWidgets(5));
     expect(tester.takeException(), isNull);
   });
 

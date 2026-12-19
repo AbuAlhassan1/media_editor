@@ -1,3 +1,7 @@
+## 0.2.2
+
+- New `MediaEditorConfig.filterPreviews`: the color filters are offered as small portrait tiles, each showing the media with that filter and its name under it, instead of chips with the names alone. Off by default.
+
 ## 0.2.1
 
 - New `MediaEditorConfig.aspects`: the crop aspects offered, in order. The editor opens with the first, and with only one no aspect choice is shown.

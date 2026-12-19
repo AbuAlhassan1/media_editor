@@ -52,6 +52,13 @@ MediaEditorStrings testStrings(Map<String, String> texts) {
     next: text('next'),
     share: text('share'),
     rotate: text('rotate'),
+    filter: (filter) => text(switch (filter) {
+      MediaFilter.none => 'filter_none',
+      MediaFilter.mono => 'filter_mono',
+      MediaFilter.warm => 'filter_warm',
+      MediaFilter.cool => 'filter_cool',
+      MediaFilter.vivid => 'filter_vivid',
+    }),
     aspect: (aspect) => text(switch (aspect) {
       MediaAspect.free => 'aspect_free',
       MediaAspect.portrait => 'aspect_portrait',

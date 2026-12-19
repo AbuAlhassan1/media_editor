@@ -34,38 +34,46 @@ class EditorMedia extends StatelessWidget {
         ? ColoredBox(color: shade)
         : Image.memory(cover, fit: BoxFit.cover, gaplessPlayback: true);
 
+    final List<double>? matrix = edit.filter.matrix;
+    final Widget preview = RotatedBox(
+      quarterTurns: edit.rotateTurns,
+      child: input.isVideo
+          ? Stack(
+              fit: StackFit.expand,
+              children: [
+                placeholder,
+                VideoPreview(
+                  playback: context.read<VideoPlayback>(),
+                  path: input.path,
+                  start: edit.trimStart,
+                  end: edit.trimEnd,
+                  aspectRatio: media == null || media.height == 0
+                      ? fallbackAspect
+                      : media.width / media.height,
+                  color: shade,
+                  allowPlayback: !busy,
+                ),
+              ],
+            )
+          : Image.file(
+              File(input.path),
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              frameBuilder: (_, child, frame, wasSynchronouslyLoaded) =>
+                  frame == null && !wasSynchronouslyLoaded
+                  ? placeholder
+                  : child,
+              errorBuilder: (_, _, _) => placeholder,
+            ),
+    );
+
     return ExcludeSemantics(
-      child: RotatedBox(
-        quarterTurns: edit.rotateTurns,
-        child: input.isVideo
-            ? Stack(
-                fit: StackFit.expand,
-                children: [
-                  placeholder,
-                  VideoPreview(
-                    playback: context.read<VideoPlayback>(),
-                    path: input.path,
-                    start: edit.trimStart,
-                    end: edit.trimEnd,
-                    aspectRatio: media == null || media.height == 0
-                        ? fallbackAspect
-                        : media.width / media.height,
-                    color: shade,
-                    allowPlayback: !busy,
-                  ),
-                ],
-              )
-            : Image.file(
-                File(input.path),
-                fit: BoxFit.cover,
-                gaplessPlayback: true,
-                frameBuilder: (_, child, frame, wasSynchronouslyLoaded) =>
-                    frame == null && !wasSynchronouslyLoaded
-                    ? placeholder
-                    : child,
-                errorBuilder: (_, _, _) => placeholder,
-              ),
-      ),
+      child: matrix == null
+          ? preview
+          : ColorFiltered(
+              colorFilter: ColorFilter.matrix(matrix),
+              child: preview,
+            ),
     );
   }
 }

@@ -27,6 +27,35 @@ void main() {
       expect(edit.length, MediaEdit.maxLength);
     });
 
+    test('a long video starts trimmed to the limit it is given', () {
+      final MediaEdit edit = MediaEdit.initial(
+        longVideo,
+        limit: const Duration(seconds: 20),
+      );
+
+      expect(edit.trimStart, Duration.zero);
+      expect(edit.trimEnd, const Duration(seconds: 20));
+    });
+
+    test('the handles cannot select more than the limit they are given', () {
+      const Duration limit = Duration(seconds: 20);
+      final MediaEdit edit = MediaEdit.initial(longVideo, limit: limit)
+          .withTrimStart(const Duration(seconds: 10), longVideo, limit: limit)
+          .withTrimEnd(const Duration(seconds: 85), longVideo, limit: limit);
+
+      expect(edit.trimEnd, const Duration(seconds: 30));
+      expect(
+        edit.withTrimStart(Duration.zero, longVideo, limit: limit).trimStart,
+        const Duration(seconds: 10),
+      );
+    });
+
+    test('a limit under one second still keeps one second', () {
+      final MediaEdit edit = MediaEdit.initial(longVideo, limit: Duration.zero);
+
+      expect(edit.length, MediaEdit.minLength);
+    });
+
     test('a short video starts with all of it', () {
       expect(
         MediaEdit.initial(shortVideo).trimEnd,

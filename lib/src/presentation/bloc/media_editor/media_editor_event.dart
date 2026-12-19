@@ -34,6 +34,16 @@ final class MediaEditorTrimStartChanged extends MediaEditorEvent {
 }
 
 @internal
+final class MediaEditorFilterSelected extends MediaEditorEvent {
+  const MediaEditorFilterSelected(this.filter);
+
+  final MediaFilter filter;
+
+  @override
+  List<Object?> get props => [filter];
+}
+
+@internal
 final class MediaEditorTrimEndChanged extends MediaEditorEvent {
   const MediaEditorTrimEndChanged(this.end);
 

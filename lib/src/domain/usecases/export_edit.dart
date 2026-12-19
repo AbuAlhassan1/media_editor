@@ -5,6 +5,7 @@ import 'package:meta/meta.dart';
 import '../resources/data_state.dart';
 import '../usecase/usecase.dart';
 import '../entities/media_editor_input.dart';
+import '../entities/media_editor_limits.dart';
 import '../entities/media_edit.dart';
 import '../entities/media_export.dart';
 import '../entities/media_info.dart';
@@ -17,12 +18,14 @@ class ExportEditParams {
     required this.edit,
     required this.media,
     this.overlay,
+    this.limits = const MediaEditorLimits(),
   });
 
   final MediaEditorInput input;
   final MediaEdit edit;
   final MediaInfo media;
   final Uint8List? overlay;
+  final MediaEditorLimits limits;
 }
 
 @internal
@@ -39,5 +42,6 @@ class ExportEdit
         edit: params.edit,
         media: params.media,
         overlay: params.overlay,
+        limits: params.limits,
       );
 }

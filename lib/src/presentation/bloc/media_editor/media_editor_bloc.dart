@@ -15,8 +15,10 @@ import '../../../domain/entities/media_edit.dart';
 import '../../../domain/entities/media_editor_failure.dart';
 import '../../../domain/entities/media_editor_failure_kind.dart';
 import '../../../domain/entities/media_editor_input.dart';
+import '../../../domain/entities/media_editor_limits.dart';
 import '../../../domain/entities/media_editor_result.dart';
 import '../../../domain/entities/media_export.dart';
+import '../../../domain/entities/media_filter.dart';
 import '../../../domain/entities/media_info.dart';
 import '../../../domain/resources/data_state.dart';
 import '../../../domain/usecase/usecase.dart';
@@ -40,18 +42,27 @@ class MediaEditorBloc extends Bloc<MediaEditorEvent, MediaEditorState> {
     this._cancelExport,
     this._discardExport,
     this._loadSticker,
-    this._publish,
-  ) : super(const MediaEditorState()) {
+    this._publish, {
+    this._limits = const MediaEditorLimits(),
+  }) : super(const MediaEditorState()) {
     on<MediaEditorOpened>(_onOpened);
     on<MediaEditorRetried>(_onRetried);
     on<MediaEditorTrimStartChanged>(
       (event, emit) => _edit(emit, (edit, media) {
-        return edit.withTrimStart(event.start, media);
+        return edit.withTrimStart(
+          event.start,
+          media,
+          limit: _limits.maxVideoLength,
+        );
       }),
     );
     on<MediaEditorTrimEndChanged>(
       (event, emit) => _edit(emit, (edit, media) {
-        return edit.withTrimEnd(event.end, media);
+        return edit.withTrimEnd(
+          event.end,
+          media,
+          limit: _limits.maxVideoLength,
+        );
       }),
     );
     on<MediaEditorCropChanged>(
@@ -61,6 +72,10 @@ class MediaEditorBloc extends Bloc<MediaEditorEvent, MediaEditorState> {
       (event, emit) => _edit(emit, (edit, media) {
         return edit.withAspect(event.aspect, media);
       }),
+    );
+    on<MediaEditorFilterSelected>(
+      (event, emit) =>
+          _edit(emit, (edit, _) => edit.copyWith(filter: event.filter)),
     );
     on<MediaEditorRotatePressed>(
       (event, emit) => _edit(emit, (edit, media) => edit.rotated(media)),
@@ -131,6 +146,7 @@ class MediaEditorBloc extends Bloc<MediaEditorEvent, MediaEditorState> {
   final DiscardExport _discardExport;
   final LoadSticker _loadSticker;
   final MediaEditorExported _publish;
+  final MediaEditorLimits _limits;
   StreamSubscription<DataState<MediaExport>>? _exporting;
   int _attempt = 0;
   int _loads = 0;
@@ -180,7 +196,7 @@ class MediaEditorBloc extends Bloc<MediaEditorEvent, MediaEditorState> {
           state.copyWith(
             status: MediaEditorStatus.ready,
             media: data,
-            edit: MediaEdit.initial(data),
+            edit: MediaEdit.initial(data, limit: _limits.maxVideoLength),
           ),
         );
         if (input.isVideo) await _showFrames(emit, input, data, load);
@@ -459,6 +475,7 @@ class MediaEditorBloc extends Bloc<MediaEditorEvent, MediaEditorState> {
             edit: state.edit,
             media: media,
             overlay: event.overlay,
+            limits: _limits,
           ),
         ).listen(
           (result) {

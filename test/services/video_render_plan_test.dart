@@ -16,11 +16,13 @@ void main() {
     int outputWidth = 1080,
     int outputHeight = 1920,
     Uint8List? overlayPng,
+    Duration end = const Duration(seconds: 5),
+    int? maxBytes,
   }) => VideoRenderJob(
     source: '/media/clip.mp4',
     output: '/tmp/media_editor_1.mp4',
     start: Duration.zero,
-    end: const Duration(seconds: 5),
+    end: end,
     sourceWidth: 1080,
     sourceHeight: 1920,
     cropX: cropX,
@@ -31,6 +33,7 @@ void main() {
     outputWidth: outputWidth,
     outputHeight: outputHeight,
     overlayPng: overlayPng,
+    maxBytes: maxBytes,
   );
 
   final VideoRenderJob cropped = job(
@@ -60,5 +63,37 @@ void main() {
 
   test('the first pass is written next to the output', () {
     expect(VideoRenderPlan(cropped).basePath, '/tmp/media_editor_1_base.mp4');
+  });
+
+  test('without a size limit the preferred bitrate is used', () {
+    expect(VideoRenderPlan(job()).bitrate(8000000), 8000000);
+  });
+
+  test('a size limit lowers the bitrate so the whole clip fits', () {
+    final VideoRenderPlan plan = VideoRenderPlan(
+      job(end: const Duration(seconds: 20), maxBytes: 15 * 1000 * 1000),
+    );
+
+    final int bitrate = plan.bitrate(8000000);
+
+    expect(bitrate, 5144000);
+    expect(
+      (bitrate + VideoRenderPlan.audioBitrate) * 20 / 8,
+      lessThan(15 * 1000 * 1000),
+    );
+  });
+
+  test('a short clip under a size limit keeps the preferred bitrate', () {
+    final VideoRenderPlan plan = VideoRenderPlan(
+      job(maxBytes: 15 * 1000 * 1000),
+    );
+
+    expect(plan.bitrate(8000000), 8000000);
+  });
+
+  test('a tiny size limit never asks for less than the lowest bitrate', () {
+    final VideoRenderPlan plan = VideoRenderPlan(job(maxBytes: 1000));
+
+    expect(plan.bitrate(8000000), VideoRenderPlan.minBitrate);
   });
 }

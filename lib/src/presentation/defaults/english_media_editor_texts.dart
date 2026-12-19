@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 import '../../domain/entities/editor_text_color.dart';
 import '../../domain/entities/media_aspect.dart';
 import '../../domain/entities/media_editor_failure_kind.dart';
+import '../../domain/entities/media_filter.dart';
 
 @internal
 abstract final class EnglishMediaEditorTexts {
@@ -15,6 +16,14 @@ abstract final class EnglishMediaEditorTexts {
     MediaAspect.portrait => '9:16',
     MediaAspect.square => '1:1',
     MediaAspect.fourFive => '4:5',
+  };
+
+  static String filter(MediaFilter filter) => switch (filter) {
+    MediaFilter.none => 'Original',
+    MediaFilter.mono => 'B&W',
+    MediaFilter.warm => 'Warm',
+    MediaFilter.cool => 'Cool',
+    MediaFilter.vivid => 'Vivid',
   };
 
   static String length(String duration) => 'Length, $duration';

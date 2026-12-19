@@ -36,6 +36,8 @@ void main() {
     int height = 20,
     ui.Rect? placement,
     Uint8List? overlayPng,
+    int? maxBytes,
+    List<double>? colorMatrix,
   }) => PhotoRenderJob(
     source: source,
     output: '${folder.path}/out.jpg',
@@ -47,6 +49,8 @@ void main() {
         placement ??
         ui.Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
     overlayPng: overlayPng,
+    maxBytes: maxBytes,
+    colorMatrix: colorMatrix,
   );
 
   Future<img.Image> render(WidgetTester tester, PhotoRenderJob job) async {
@@ -68,6 +72,64 @@ void main() {
     final ui.Size? size = await tester.runAsync(() => renderer.size(source));
 
     expect(size, const ui.Size(40, 20));
+  });
+
+  testWidgets('a size limit lowers the quality until the photo fits', (
+    tester,
+  ) async {
+    final img.Image noise = img.Image(width: 200, height: 200);
+    for (final img.Pixel pixel in noise) {
+      pixel
+        ..r = (pixel.x * 37 + pixel.y * 91) % 256
+        ..g = (pixel.x * 53 + pixel.y * 17) % 256
+        ..b = (pixel.x * 29 + pixel.y * 71) % 256;
+    }
+    File(source).writeAsBytesSync(img.encodePng(noise));
+    final Uint8List? full = await tester.runAsync(
+      () => renderer.render(job(width: 200, height: 200)),
+    );
+    final int limit = full!.length * 2 ~/ 3;
+
+    final Uint8List? fitted = await tester.runAsync(
+      () => renderer.render(job(width: 200, height: 200, maxBytes: limit)),
+    );
+
+    expect(fitted!.length, lessThanOrEqualTo(limit));
+    expect(fitted.sublist(0, 3), [0xFF, 0xD8, 0xFF]);
+    expect(File('${folder.path}/out.jpg').readAsBytesSync(), fitted);
+  });
+
+  testWidgets('a photo that cannot fit its size limit is not written', (
+    tester,
+  ) async {
+    Object? error;
+    await tester.runAsync(() async {
+      try {
+        await renderer.render(job(maxBytes: 10));
+      } on StateError catch (caught) {
+        error = caught;
+      }
+    });
+
+    expect(error, isA<StateError>());
+    expect(File('${folder.path}/out.jpg').existsSync(), isFalse);
+  });
+
+  testWidgets('a color matrix recolors the photo', (tester) async {
+    final img.Image result = await render(
+      tester,
+      job(
+        colorMatrix: const <double>[
+          0, 0, 1, 0, 0, //
+          0, 1, 0, 0, 0, //
+          1, 0, 0, 0, 0, //
+          0, 0, 0, 1, 0, //
+        ],
+      ),
+    );
+
+    expect(isBlue(result.getPixel(10, 10)), isTrue);
+    expect(isRed(result.getPixel(30, 10)), isTrue);
   });
 
   testWidgets('a crop keeps only the chosen part', (tester) async {

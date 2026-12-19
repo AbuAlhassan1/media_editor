@@ -9,6 +9,7 @@ import 'package:media_editor/src/domain/entities/media_edit.dart';
 import 'package:media_editor/src/domain/entities/media_editor_failure.dart';
 import 'package:media_editor/src/domain/entities/media_editor_failure_kind.dart';
 import 'package:media_editor/src/domain/entities/media_editor_input.dart';
+import 'package:media_editor/src/domain/entities/media_editor_limits.dart';
 import 'package:media_editor/src/domain/entities/media_editor_result.dart';
 import 'package:media_editor/src/domain/entities/media_export.dart';
 import 'package:media_editor/src/domain/entities/media_info.dart';
@@ -237,6 +238,58 @@ void main() {
     final MediaExport last = dataOf((await results).last);
     expect((last as MediaExportDone).result.cover, same(withCover.cover));
   });
+
+  test('the size limits reach the renderers', () async {
+    const MediaEditorLimits limits = MediaEditorLimits(
+      maxVideoBytes: 15000000,
+      maxPhotoBytes: 5000000,
+    );
+    final Future<List<DataState<MediaExport>>> results = repository
+        .export(
+          video,
+          edit: MediaEdit.initial(videoMedia),
+          media: videoMedia,
+          limits: limits,
+        )
+        .toList();
+    await pumpEventQueue();
+    await videos.finish();
+    await results;
+    await repository
+        .export(
+          photo,
+          edit: const MediaEdit(),
+          media: photoMedia,
+          limits: limits,
+        )
+        .toList();
+
+    expect(videos.jobs.single.maxBytes, 15000000);
+    expect(photos.jobs.single.maxBytes, 5000000);
+  });
+
+  test(
+    'a video that ends up over its size limit fails and is deleted',
+    () async {
+      final Future<List<DataState<MediaExport>>> results = repository
+          .export(
+            video,
+            edit: MediaEdit.initial(videoMedia),
+            media: videoMedia,
+            limits: const MediaEditorLimits(maxVideoBytes: 3),
+          )
+          .toList();
+      await pumpEventQueue();
+      final File output = File(outputOf(EditorRepositoryImpl.videoExtension))
+        ..writeAsBytesSync([0, 1, 2, 3]);
+
+      await videos.finish();
+      final MediaEditorFailure failure = failureOf((await results).last);
+
+      expect(failure.kind, MediaEditorFailureKind.export);
+      expect(output.existsSync(), isFalse);
+    },
+  );
 
   test('a cancelled export is the cancelled failure', () async {
     final Future<List<DataState<MediaExport>>> results = repository

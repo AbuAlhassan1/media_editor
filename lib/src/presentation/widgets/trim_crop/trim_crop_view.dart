@@ -12,6 +12,7 @@ import '../../helpers/editor_spacing.dart';
 import '../editor_close_button.dart';
 import 'crop_area.dart';
 import 'editor_aspect_chips.dart';
+import 'editor_filter_chips.dart';
 import 'trim_bar.dart';
 import 'trim_length.dart';
 
@@ -86,6 +87,13 @@ class TrimCropView extends StatelessWidget {
               horizontal: EditorSpacing.s16 * scale,
             ),
             child: const EditorAspectChips(),
+          ),
+          SizedBox(height: EditorSpacing.s8 * scale),
+          Padding(
+            padding: EdgeInsetsDirectional.symmetric(
+              horizontal: EditorSpacing.s16 * scale,
+            ),
+            child: const EditorFilterChips(),
           ),
           if (state.isVideo) ...[
             SizedBox(height: EditorSpacing.s16 * scale),

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:media_editor/src/domain/entities/editor_layer.dart';
 import 'package:media_editor/src/domain/entities/media_editor_input.dart';
+import 'package:media_editor/src/domain/entities/media_filter.dart';
 import 'package:media_editor/src/domain/entities/sticker_shape.dart';
 import 'package:media_editor/src/presentation/bloc/media_editor/media_editor_bloc.dart';
 import 'package:media_editor/src/presentation/widgets/decorate/decorate_view.dart';
@@ -58,6 +59,40 @@ void main() {
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('a filter colors the preview on both steps and the exported '
+      'video, and Original takes it off', (tester) async {
+    await open(tester);
+    for (final String label in ['Original', 'B&W', 'Warm', 'Cool', 'Vivid']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    expect(find.byType(ColorFiltered), findsNothing);
+
+    await tester.tap(find.text('B&W'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<ColorFiltered>(find.byType(ColorFiltered)).colorFilter,
+      ColorFilter.matrix(MediaFilter.mono.matrix!),
+    );
+
+    await tester.tap(find.text('Original'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ColorFiltered), findsNothing);
+
+    await tester.tap(find.text('Warm'));
+    await tester.pumpAndSettle();
+    await goToDecorate(tester);
+    expect(find.byType(ColorFiltered), findsOneWidget);
+
+    await tester.tap(find.text('Share now'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(harness.videos.jobs.single.colorMatrix, MediaFilter.warm.matrix);
+    await harness.videos.finish();
+    await tester.pumpAndSettle();
+  });
 
   testWidgets('a video opens on trim and crop with the close button at '
       'the left, the aspects, the trim bar and Next', (tester) async {

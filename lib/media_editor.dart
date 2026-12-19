@@ -11,7 +11,9 @@ export 'src/domain/entities/media_aspect.dart' show MediaAspect;
 export 'src/domain/entities/media_editor_failure_kind.dart'
     show MediaEditorFailureKind;
 export 'src/domain/entities/media_editor_input.dart' show MediaEditorInput;
+export 'src/domain/entities/media_editor_limits.dart' show MediaEditorLimits;
 export 'src/domain/entities/media_editor_result.dart' show MediaEditorResult;
+export 'src/domain/entities/media_filter.dart' show MediaFilter;
 export 'src/presentation/config/media_editor_button.dart'
     show MediaEditorButton;
 export 'src/presentation/config/media_editor_components.dart'

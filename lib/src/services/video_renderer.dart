@@ -49,6 +49,8 @@ class VideoRenderJob {
     required this.outputWidth,
     required this.outputHeight,
     this.overlayPng,
+    this.maxBytes,
+    this.colorMatrix,
   });
 
   /// The path of the video to read.
@@ -93,6 +95,15 @@ class VideoRenderJob {
   /// A transparent PNG with the text and stickers, drawn over the whole
   /// output.
   final Uint8List? overlayPng;
+
+  /// The largest MP4 to write, in bytes: the video is encoded at a bitrate
+  /// that keeps it below this size. Null sets no limit.
+  final int? maxBytes;
+
+  /// A 4x5 color matrix applied to the video, in row-major order with
+  /// offsets from 0 to 255. The text and stickers keep their colors. Null
+  /// keeps the video's own colors.
+  final List<double>? colorMatrix;
 }
 
 /// Thrown into a render's stream when [VideoRenderer.cancel] stopped it.
@@ -221,7 +232,8 @@ class ProVideoEditorRenderer implements VideoRenderer {
           imageLayers: [
             ImageLayer(image: EditorLayerImage.memory(plan.job.overlayPng!)),
           ],
-          qualityConfig: _quality(plan.job),
+          qualityConfig: _quality(plan),
+          shouldOptimizeForNetworkUse: true,
         ),
         progress,
         from: _firstPassShare,
@@ -236,6 +248,7 @@ class ProVideoEditorRenderer implements VideoRenderer {
   VideoRenderData _edited(VideoRenderPlan plan) {
     final VideoRenderJob job = plan.job;
     final bool crops = plan.crops;
+    final List<double>? matrix = job.colorMatrix;
     return VideoRenderData(
       videoSegments: [VideoSegment(video: EditorVideo.file(job.source))],
       startTime: job.start,
@@ -247,16 +260,18 @@ class ProVideoEditorRenderer implements VideoRenderer {
         height: crops ? job.cropHeight : null,
         rotateTurns: job.rotateTurns,
       ),
-      qualityConfig: _quality(job),
+      colorFilters: [if (matrix != null) ColorFilter(matrix: matrix)],
+      qualityConfig: _quality(plan),
+      shouldOptimizeForNetworkUse: !plan.twoPasses,
     );
   }
 
-  static VideoQualityConfig _quality(VideoRenderJob job) =>
+  static VideoQualityConfig _quality(VideoRenderPlan plan) =>
       VideoQualityConfig.custom(
-        bitrate: VideoQualityPreset.custom.bitrate,
+        bitrate: plan.bitrate(VideoQualityPreset.custom.bitrate),
         resolution: Size(
-          job.outputWidth.toDouble(),
-          job.outputHeight.toDouble(),
+          plan.job.outputWidth.toDouble(),
+          plan.job.outputHeight.toDouble(),
         ),
       );
 

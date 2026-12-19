@@ -6,6 +6,8 @@ import 'package:meta/meta.dart';
 import 'media_aspect.dart';
 import 'media_canvas.dart';
 import 'media_crop.dart';
+import 'media_editor_limits.dart';
+import 'media_filter.dart';
 import 'editor_layer.dart';
 import 'media_info.dart';
 
@@ -17,15 +19,15 @@ class MediaEdit extends Equatable {
     this.crop = MediaCrop.full,
     this.rotateTurns = 0,
     this.aspect = MediaAspect.free,
+    this.filter = MediaFilter.none,
     this.layers = const [],
   });
 
-  factory MediaEdit.initial(MediaInfo media) => MediaEdit(
-    trimEnd: media.duration < maxLength ? media.duration : maxLength,
-  );
+  factory MediaEdit.initial(MediaInfo media, {Duration limit = maxLength}) =>
+      MediaEdit(trimEnd: _earlier(media.duration, _later(limit, minLength)));
 
-  static const Duration minLength = Duration(seconds: 1);
-  static const Duration maxLength = Duration(seconds: 60);
+  static const Duration minLength = MediaEditorLimits.minVideoLength;
+  static const Duration maxLength = MediaEditorLimits.defaultMaxVideoLength;
   static const int canvasWidthParts = 9;
   static const int canvasHeightParts = 16;
   static const int maxCanvasWidth = 1080;
@@ -37,19 +39,34 @@ class MediaEdit extends Equatable {
   final MediaCrop crop;
   final int rotateTurns;
   final MediaAspect aspect;
+  final MediaFilter filter;
   final List<EditorLayer> layers;
 
   Duration get length => trimEnd - trimStart;
 
-  MediaEdit withTrimStart(Duration value, MediaInfo media) {
+  MediaEdit withTrimStart(
+    Duration value,
+    MediaInfo media, {
+    Duration limit = maxLength,
+  }) {
     if (media.duration <= minLength) return this;
-    final Duration lower = _later(Duration.zero, trimEnd - maxLength);
+    final Duration lower = _later(
+      Duration.zero,
+      trimEnd - _later(limit, minLength),
+    );
     return copyWith(trimStart: _clamp(value, lower, trimEnd - minLength));
   }
 
-  MediaEdit withTrimEnd(Duration value, MediaInfo media) {
+  MediaEdit withTrimEnd(
+    Duration value,
+    MediaInfo media, {
+    Duration limit = maxLength,
+  }) {
     if (media.duration <= minLength) return this;
-    final Duration upper = _earlier(media.duration, trimStart + maxLength);
+    final Duration upper = _earlier(
+      media.duration,
+      trimStart + _later(limit, minLength),
+    );
     return copyWith(trimEnd: _clamp(value, trimStart + minLength, upper));
   }
 
@@ -116,6 +133,7 @@ class MediaEdit extends Equatable {
     MediaCrop? crop,
     int? rotateTurns,
     MediaAspect? aspect,
+    MediaFilter? filter,
     List<EditorLayer>? layers,
   }) {
     return MediaEdit(
@@ -124,6 +142,7 @@ class MediaEdit extends Equatable {
       crop: crop ?? this.crop,
       rotateTurns: rotateTurns ?? this.rotateTurns,
       aspect: aspect ?? this.aspect,
+      filter: filter ?? this.filter,
       layers: layers ?? this.layers,
     );
   }
@@ -165,6 +184,7 @@ class MediaEdit extends Equatable {
     crop,
     rotateTurns,
     aspect,
+    filter,
     layers,
   ];
 }

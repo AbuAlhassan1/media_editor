@@ -10,6 +10,7 @@ import 'package:media_editor/src/domain/entities/library_photo_page.dart';
 import 'package:media_editor/src/domain/entities/media_edit.dart';
 import 'package:media_editor/src/domain/entities/media_editor_failure.dart';
 import 'package:media_editor/src/domain/entities/media_editor_input.dart';
+import 'package:media_editor/src/domain/entities/media_editor_limits.dart';
 import 'package:media_editor/src/domain/entities/media_editor_result.dart';
 import 'package:media_editor/src/domain/entities/media_export.dart';
 import 'package:media_editor/src/domain/entities/media_info.dart';
@@ -290,6 +291,7 @@ class FakeEditorRepository implements EditorRepository {
     required MediaEdit edit,
     required MediaInfo media,
     Uint8List? overlay,
+    MediaEditorLimits limits = const MediaEditorLimits(),
   }) {
     exports.add(
       ExportEditParams(
@@ -297,6 +299,7 @@ class FakeEditorRepository implements EditorRepository {
         edit: edit,
         media: media,
         overlay: overlay,
+        limits: limits,
       ),
     );
     final StreamController<DataState<MediaExport>> controller =
